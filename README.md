@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Skills, agents, rules and hooks for Google Antigravity and Gemini CLI, installed with one command.</b><br>
-  367 skills · 66 slash-command workflows · 53 specialist subagents · 30 scoped rules · 53 vetted MCP servers · guard, memory, learning and verify hooks
+  443 skills · 69 slash-command workflows · 53 specialist subagents · 30 scoped rules · 53 vetted MCP servers · guard, memory, learning and verify hooks
 </p>
 
 <p align="center">
@@ -94,10 +94,10 @@ Antigravity gives all installed plugins one shared **20,000-token budget** for m
 
 EAG is built around that limit:
 
-- **351 of its 367 skills are slash-only.** They cost nothing until used. Type `/` and the name, for example `/kubernetes-gke`.
-- **16 small `eag-*` index skills** stay visible, one per category plus one for workflows. When a task matches, the agent opens the index and reads the right playbook from disk.
+- **430 of its 443 skills are slash-only.** They cost nothing until used. Type `/` and the name, for example `/kubernetes-gke`.
+- **17 small `eag-*` index skills** stay visible, one per category plus one for workflows. When a task matches, the agent opens the index and reads the right playbook from disk.
 - **About a dozen core skills and all 53 subagents** have short descriptions that survive the cut.
-- **The whole footprint is about 4.7k tokens.** The validator fails the build if EAG goes over 6k, and CI regenerates the indexes on every push.
+- **The whole footprint is about 4.9k tokens.** The validator fails the build if EAG goes over 6k, and CI regenerates the indexes on every push.
 
 See what your setup really costs, per plugin, and what Antigravity is dropping:
 
@@ -128,7 +128,7 @@ Not sure which skill you need? Run `/skill-finder` and describe the job.
 | `/throwaway-prototype` | `/cross-model-review` | | `/yagni-minimalism` | |
 | `/context-driven-tracks` | `/review-feedback-response` | | `/socratic-tutor` | |
 | `/fresh-context-loop` | `/ci-failure-triage` | | `/docs-to-skill` | |
-| `/git-worktrees` | | | | |
+| `/git-worktrees` | `/editorial-council` | `/go-no-go-council` | | `/debate-council` |
 
 Names avoid Antigravity's built-ins (`/plan`, `/learn`, `/boost` and the rest), so nothing gets shadowed. Every workflow ends with explicit **Check:** steps and a verification checklist.
 
@@ -157,7 +157,9 @@ Start a whole session as the orchestrator with `agy --agent chief-of-staff`.
 
 ## Knowledge skills
 
-There are 301 knowledge skills in 15 categories. They are slash-only, so they cost no context until used, and the agent finds them through the index skill named in the table. The full list with descriptions is in [docs/CATALOG.md](docs/CATALOG.md).
+There are 374 knowledge skills in 16 categories. They are slash-only, so they cost no context until used, and the agent finds them through the index skill named in the table. The full list with descriptions is in [docs/CATALOG.md](docs/CATALOG.md).
+
+Skills for medicine, law and offensive security are support tools for qualified people. They do not give medical or legal advice, and the red-team skills require written authorization before any active step.
 
 | Category | Index | Skills | Covers |
 | :--- | :--- | ---: | :--- |
@@ -166,16 +168,17 @@ There are 301 knowledge skills in 15 categories. They are slash-only, so they co
 | Frontend and web | `eag-frontend-web` | 23 | React, Next.js, Vue/Nuxt, Angular, Svelte, Astro, Tailwind and CSS, design systems, state, forms, PWAs, i18n, accessibility, performance |
 | Mobile and desktop | `eag-mobile-desktop` | 9 | Flutter, React Native, Jetpack Compose, iOS, Kotlin Multiplatform, Electron, Tauri, store releases |
 | Architecture, backend and APIs | `eag-backend-apis` | 23 | DDD, microservices, events, GraphQL, gRPC, queues, jobs, caching, search, payments, email, webhooks, multi-tenancy, deep modules |
-| Data and databases | `eag-data` | 17 | Postgres, MySQL, MongoDB, Firestore, BigQuery, dbt, Spark, streaming, vector databases, warehousing |
+| Data and databases | `eag-data` | 22 | Postgres, MySQL, MongoDB, Firestore, BigQuery, dbt, Spark, streaming, vector databases, warehousing, data cleaning, statistics, regression, surveys, analysis reports |
 | Testing and code quality | `eag-testing-quality` | 16 | contract, visual and API testing, test data, linting, static analysis, profiling, leaks, concurrency, tech debt, flaky tests, property-based and mutation testing |
-| Security and compliance | `eag-security` | 17 | AppSec, API and LLM security, supply chain, containers, cryptography, secrets, SOC 2, GDPR, HIPAA, PCI DSS, defense in depth |
+| Security and compliance | `eag-security` | 34 | AppSec, API and LLM security, supply chain, containers, cryptography, secrets, SOC 2, GDPR, HIPAA, PCI DSS, defense in depth, authorized red teaming, pentest reporting, vulnerability research, fuzzing, disclosure, detection engineering, threat hunting, security incident response, malware and phishing triage, hardening |
 | Cloud, DevOps and SRE | `eag-cloud-devops` | 29 | Google Cloud services, AWS, Azure, Kubernetes, Helm, GitOps, Terraform, Pulumi, Ansible, networking, incidents, load and chaos testing, FinOps |
-| Industry and domain | `eag-industry` | 10 | healthcare (FHIR), fintech ledgers, IoT, embedded, robotics (ROS 2), GIS, smart contracts, scientific computing, bioinformatics, optimization |
+| Industry and domain | `eag-industry` | 26 | healthcare (FHIR), fintech ledgers, IoT, embedded, robotics (ROS 2), GIS, smart contracts, scientific computing, bioinformatics, optimization, medicine (clinical notes, evidence appraisal, drug lookup, coding, research protocols), law (drafting, research memos, IP, litigation support, citations, licensing) |
 | Games | `eag-games` | 15 | game architecture, Godot, Unity, Unreal, Phaser, Three.js, shaders, procedural generation, game AI, multiplayer, level design, publishing |
 | Media, design and creative | `eag-media-design` | 15 | image generation and processing, SVG, Blender, Remotion, ffmpeg, video, YouTube, podcasts, audio, slides, visual identity, UI/UX, UX research, generative art |
 | Developer workflow and tooling | `eag-dev-tooling` | 18 | git, docs, open source, dev environments, CLIs, SDKs, IDE and browser extensions, Apps Script, spreadsheets, current-docs lookup, file-backed planning, PDFs, Word documents, diagrams as code, interactive CLIs |
-| Product, growth and business | `eag-business` | 36 | PRDs, discovery, roadmaps, OKRs, analytics, A/B tests, marketing, sales, pricing, finance, fundraising, hiring, operations, AI search visibility |
-| Writing, research and education | `eag-writing-research` | 12 | technical blogging, editing, translation, data storytelling, literature reviews, courses, talks, grants, newsletters, de-slopping AI prose, internal comms |
+| Product, growth and business | `eag-business` | 34 | PRDs, discovery, roadmaps, OKRs, analytics, A/B tests, marketing, sales, pricing, finance, fundraising, hiring, operations, AI search visibility |
+| Writing, research and education | `eag-writing-research` | 37 | technical blogging, editing, translation, data storytelling, literature reviews, courses, talks, grants, newsletters, de-slopping AI prose, internal comms, articles, op-eds, case studies, whitepapers, press releases, fact-checking, students (image and code conversion, study guides, exams, essays, math), teachers (lessons, assessments, rubrics, worksheets, autograders) |
+| Social media and content | `eag-social-media` | 12 | strategy, content calendars, per-platform formatting, short-form video scripts, Instagram, TikTok, LinkedIn, X and Threads, voiceover and audio, captions and clipping, community management, analytics reports |
 
 ## Rules that cost almost nothing
 
@@ -249,7 +252,7 @@ Alternatively, run `eag install --target gemini`.
 
 Gemini CLI gets the following:
 
-- **All 367 skills.**
+- **All 443 skills.**
 - **The core rules**, as the extension context file.
 - **The same hooks:** `BeforeTool` guard, `AfterTool` tracker, `SessionStart` memory, and the `AfterAgent` verify gate.
 
@@ -264,7 +267,7 @@ There are two differences:
 | :--- | :--- |
 | **A real plugin** | Ships as a native Antigravity plugin with a logo, suggested prompts, agents, rules and hooks. `agy plugin validate --strict` reports zero findings. |
 | **A verified hook contract** | Every hook behaviour was tested against a live `agy` agent. Two results shaped the design: printing `{}` from a pre-tool hook denies the tool, and a crashed hook fails the call. |
-| **Context you only pay for when used** | 29 of the 30 rules are glob-scoped or model-decided. 351 of 367 skills are slash-only and reached through 16 small index skills, so EAG uses about 4.7k of the shared 20k-token budget. The always-on core is about 1.1k tokens. |
+| **Context you only pay for when used** | 29 of the 30 rules are glob-scoped or model-decided. 430 of 443 skills are slash-only and reached through 17 small index skills, so EAG uses about 4.9k of the shared 20k-token budget. The always-on core is about 1.1k tokens. |
 | **Gemini depth** | Dedicated skills cover the Google Gen AI SDK (including the Interactions API), ADK, the MCP v2 SDKs, model tiers and Antigravity customization. A `gemini-ai-engineer` agent builds on them. |
 | **An installer you can trust** | It has a dry run, v1 migration, backups, ownership checks, `doctor`, and an uninstall that removes exactly what it installed. |
 

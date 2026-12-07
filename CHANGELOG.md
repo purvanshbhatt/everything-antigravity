@@ -2,6 +2,37 @@
 
 All notable changes to Everything Antigravity (EAG) are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] - 2026-12-06
+
+76 new skills for security teams, medicine, law, students, teachers, social media, article writing and data analysis.
+
+### Added
+
+- **Security: red team, blue team and research (17 skills).**
+  - Red team, for authorized engagements only: engagement planning, adversary emulation, purple-team exercises, pentest reporting and attack-surface mapping.
+  - Research: vulnerability research, fuzzing, coordinated disclosure and CTF methodology.
+  - Blue team: detection engineering, threat hunting, security incident response, SIEM log analysis, malware triage, phishing analysis, vulnerability management and system hardening.
+- **Medicine (8 skills):** clinical documentation, evidence-based medicine, literature search, patient education, clinical reasoning, drug information lookup, medical coding and research protocols.
+- **Law (8 skills):** contract drafting, research memos, document summaries, privacy policies and terms, intellectual property, litigation support, citations and open-source licensing.
+- **Students (9 skills):** image to text and code, code translation, study guides and flashcards, exam prep, essay coaching, citations, math problem solving, lecture notes and lab reports.
+- **Teachers (8 skills):** lesson planning, assessment design, rubrics and grading, differentiated instruction, worksheets, student feedback reports, programming autograders and LMS course setup.
+- **Social media (10 skills) with a new `eag-social-media` index:**
+  - Planning and formatting: content calendar, post formatting and analytics reporting.
+  - Platforms: Instagram, TikTok, LinkedIn, X and Threads.
+  - Video and audio: short-form video scripts, voiceover and audio, captions and clipping.
+- **Article writing (8 skills):** articles, opinion pieces, case studies, whitepapers, press releases, headlines and hooks, fact-checking and voice matching.
+- **Data analysis (5 skills):** data cleaning, statistical inference, regression modeling, survey analysis and analysis reports.
+- **Councils (3 workflows):** `/debate-council`, `/editorial-council` and `/go-no-go-council`.
+
+### Changed
+
+- The medicine, law and red-team skills state their limits up front:
+  - no medical or legal advice;
+  - no invented doses, cases or citations;
+  - written authorization before any offensive security step.
+- `social-media` and `community-management` moved from the business index to the new social media index.
+- `/skill-finder` knows the new index and the new fields.
+
 ## [2.2.0] - 2026-11-23
 
 Fits Antigravity's context budget, plus 40 new skills and 46 new MCP servers.

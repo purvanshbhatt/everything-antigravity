@@ -152,8 +152,8 @@
   },
   "Data and databases": {
     "slug": "eag-data",
-    "description": "Index of {n} data playbooks: Postgres, MySQL, MongoDB, Firestore, BigQuery, dbt, Spark, streaming, vector DBs, warehousing. Read it before schema, query or pipeline work.",
-    "covers": "Postgres, MySQL, MongoDB, Firestore, BigQuery, dbt, Spark, streaming, vector databases, warehousing",
+    "description": "Index of {n} data playbooks: Postgres, MySQL, MongoDB, BigQuery, dbt, Spark, streaming, vector DBs, plus data cleaning, statistics, regression, surveys and analysis reports. Read it before schema, query or analysis work.",
+    "covers": "Postgres, MySQL, MongoDB, Firestore, BigQuery, dbt, Spark, streaming, vector databases, warehousing, data cleaning, statistics, regression, surveys, analysis reports",
     "skills": [
       "database-design",
       "postgres-patterns",
@@ -171,7 +171,12 @@
       "stream-processing",
       "vector-databases",
       "data-warehouse-modeling",
-      "duckdb-analytics"
+      "duckdb-analytics",
+      "data-cleaning",
+      "statistical-inference",
+      "survey-analysis",
+      "regression-modeling",
+      "analysis-reports"
     ]
   },
   "Testing and code quality": {
@@ -199,8 +204,8 @@
   },
   "Security and compliance": {
     "slug": "eag-security",
-    "description": "Index of {n} security playbooks: AppSec, API and LLM security, supply chain, containers, crypto, secrets, SOC 2, GDPR, HIPAA, PCI DSS. Read it before security work.",
-    "covers": "AppSec, API and LLM security, supply chain, containers, cryptography, secrets, SOC 2, GDPR, HIPAA, PCI DSS, defense in depth",
+    "description": "Index of {n} security playbooks: AppSec, red team and pentest planning, blue team detection and DFIR, vulnerability research, supply chain, crypto, secrets, SOC 2, GDPR, HIPAA, PCI DSS. Read it before security work.",
+    "covers": "AppSec, API and LLM security, supply chain, containers, cryptography, secrets, SOC 2, GDPR, HIPAA, PCI DSS, defense in depth, authorized red teaming, pentest reporting, vulnerability research, fuzzing, disclosure, detection engineering, threat hunting, security incident response, malware and phishing triage, hardening",
     "skills": [
       "security-audit",
       "agent-shield",
@@ -218,7 +223,24 @@
       "gdpr-privacy",
       "hipaa-compliance",
       "pci-dss",
-      "defense-in-depth-validation"
+      "defense-in-depth-validation",
+      "red-team-engagement-planning",
+      "adversary-emulation",
+      "purple-team-exercise",
+      "pentest-reporting",
+      "attack-surface-mapping",
+      "vulnerability-research",
+      "fuzzing",
+      "coordinated-disclosure",
+      "ctf-methodology",
+      "detection-engineering",
+      "threat-hunting",
+      "security-incident-response",
+      "siem-log-analysis",
+      "malware-triage",
+      "phishing-analysis",
+      "vulnerability-management",
+      "system-hardening"
     ]
   },
   "Cloud, DevOps and SRE": {
@@ -259,8 +281,8 @@
   },
   "Industry and domain": {
     "slug": "eag-industry",
-    "description": "Index of {n} industry playbooks: healthcare FHIR, fintech ledgers, IoT, embedded, ROS 2, GIS, smart contracts, scientific computing, bioinformatics. Read it for domain work.",
-    "covers": "healthcare (FHIR), fintech ledgers, IoT, embedded, robotics (ROS 2), GIS, smart contracts, scientific computing, bioinformatics, optimization",
+    "description": "Index of {n} domain playbooks: medicine and clinical work, law and contracts, healthcare FHIR, fintech ledgers, IoT, embedded, ROS 2, GIS, smart contracts, scientific computing. Read it for domain work.",
+    "covers": "healthcare (FHIR), fintech ledgers, IoT, embedded, robotics (ROS 2), GIS, smart contracts, scientific computing, bioinformatics, optimization, medicine (clinical notes, evidence appraisal, drug lookup, coding, research protocols), law (drafting, research memos, IP, litigation support, citations, licensing)",
     "skills": [
       "healthcare-fhir",
       "fintech-ledgers",
@@ -271,7 +293,23 @@
       "smart-contracts",
       "scientific-computing",
       "bioinformatics",
-      "operations-research"
+      "operations-research",
+      "clinical-documentation",
+      "evidence-based-medicine",
+      "medical-literature-search",
+      "patient-education-materials",
+      "clinical-reasoning",
+      "drug-information-lookup",
+      "medical-coding",
+      "clinical-research-protocols",
+      "contract-drafting",
+      "legal-research-memo",
+      "legal-document-summary",
+      "privacy-policy-and-terms",
+      "intellectual-property",
+      "litigation-support",
+      "legal-citations",
+      "open-source-licensing"
     ]
   },
   "Games": {
@@ -360,9 +398,7 @@
       "growth-marketing",
       "content-marketing",
       "email-marketing",
-      "social-media",
       "paid-advertising",
-      "community-management",
       "developer-relations",
       "market-research",
       "competitive-analysis",
@@ -388,8 +424,8 @@
   },
   "Writing, research and education": {
     "slug": "eag-writing-research",
-    "description": "Index of {n} writing and research playbooks: technical blogging, editing, translation, data storytelling, literature reviews, courses, talks, grants, newsletters.",
-    "covers": "technical blogging, editing, translation, data storytelling, literature reviews, courses, talks, grants, newsletters, de-slopping AI prose, internal comms",
+    "description": "Index of {n} writing and education playbooks: articles, op-eds, press releases, editing, research, student help (notes, exams, image and code conversion) and teacher tools (lessons, quizzes, grading).",
+    "covers": "technical blogging, editing, translation, data storytelling, literature reviews, courses, talks, grants, newsletters, de-slopping AI prose, internal comms, articles, op-eds, case studies, whitepapers, press releases, fact-checking, students (image and code conversion, study guides, exams, essays, math), teachers (lessons, assessments, rubrics, worksheets, autograders)",
     "skills": [
       "technical-blogging",
       "editing",
@@ -402,7 +438,51 @@
       "grant-writing",
       "newsletters",
       "de-slop-prose",
-      "internal-comms"
+      "internal-comms",
+      "article-writing",
+      "opinion-writing",
+      "case-study-writing",
+      "whitepaper-writing",
+      "press-release-writing",
+      "headlines-and-hooks",
+      "fact-checking",
+      "voice-matching",
+      "image-to-text-and-code",
+      "code-translation",
+      "study-guides-and-flashcards",
+      "exam-prep",
+      "essay-coaching",
+      "citations-and-references",
+      "math-problem-solving",
+      "lecture-notes",
+      "lab-reports",
+      "lesson-planning",
+      "assessment-design",
+      "rubrics-and-grading",
+      "differentiated-instruction",
+      "worksheets-and-handouts",
+      "student-feedback-reports",
+      "programming-autograders",
+      "lms-course-setup"
+    ]
+  },
+  "Social media and content": {
+    "slug": "eag-social-media",
+    "description": "Index of {n} social media playbooks: content calendars, post formatting, short-form video scripts, Instagram, TikTok, LinkedIn, X and Threads, voiceover, captions, analytics. Read it before social content work.",
+    "covers": "strategy, content calendars, per-platform formatting, short-form video scripts, Instagram, TikTok, LinkedIn, X and Threads, voiceover and audio, captions and clipping, community management, analytics reports",
+    "skills": [
+      "social-media",
+      "social-content-calendar",
+      "social-post-formatting",
+      "short-form-video-scripts",
+      "instagram-content",
+      "tiktok-content",
+      "linkedin-content",
+      "x-and-threads-posts",
+      "social-voiceover-and-audio",
+      "video-captions-and-clipping",
+      "community-management",
+      "social-analytics-reporting"
     ]
   },
   "_workflows": {

@@ -56,18 +56,19 @@ Turns a goal stated in plain words into the one to three EAG skills that fit it 
 | [eag-languages](../eag-languages/SKILL.md) | Writing or reviewing code in a specific language or runtime |
 | [eag-frontend-web](../eag-frontend-web/SKILL.md) | Web UI frameworks, CSS, design systems, forms, client state, PWAs, accessibility |
 | [eag-backend-apis](../eag-backend-apis/SKILL.md) | Services, APIs, events, queues, caching, search, payments, email |
-| [eag-data](../eag-data/SKILL.md) | Schemas, queries, databases, warehouses, pipelines, vector stores |
+| [eag-data](../eag-data/SKILL.md) | Schemas, queries, databases, warehouses, pipelines, vector stores, data cleaning, statistics, analysis reports |
 | [eag-cloud-devops](../eag-cloud-devops/SKILL.md) | Cloud services, Kubernetes, infrastructure as code, deploys, incidents, cost |
-| [eag-security](../eag-security/SKILL.md) | Vulnerabilities, secrets, supply chain, compliance regimes |
+| [eag-security](../eag-security/SKILL.md) | Vulnerabilities, secrets, supply chain, compliance, authorized red teaming, blue team detection and response, vulnerability research |
 | [eag-testing-quality](../eag-testing-quality/SKILL.md) | Test types beyond unit tests, linting, static analysis, profiling, tech debt |
 | [eag-ai-ml](../eag-ai-ml/SKILL.md) | Gemini, agents, Antigravity customization, MCP, RAG, evals, model training |
 | [eag-mobile-desktop](../eag-mobile-desktop/SKILL.md) | Mobile and desktop apps, app store releases |
 | [eag-games](../eag-games/SKILL.md) | Game engines, game systems, shaders, multiplayer |
 | [eag-media-design](../eag-media-design/SKILL.md) | Images, video, audio, slides, brand identity, UI and UX design |
-| [eag-writing-research](../eag-writing-research/SKILL.md) | Articles, editing, translation, literature reviews, talks, grants |
+| [eag-writing-research](../eag-writing-research/SKILL.md) | Articles, op-eds, press releases, editing, translation, research, student help (notes, exams, image and code conversion), teacher tools (lessons, quizzes, grading) |
+| [eag-social-media](../eag-social-media/SKILL.md) | Social content: calendars, post formatting, short video scripts, Instagram, TikTok, LinkedIn, X and Threads, voiceover, captions, analytics |
 | [eag-business](../eag-business/SKILL.md) | Product, roadmaps, analytics, marketing, sales, pricing, finance, hiring |
 | [eag-dev-tooling](../eag-dev-tooling/SKILL.md) | Git, docs, dev environments, CLIs, SDKs, editor and browser extensions |
-| [eag-industry](../eag-industry/SKILL.md) | Specialist domains: healthcare, fintech, IoT, embedded, robotics, GIS, science |
+| [eag-industry](../eag-industry/SKILL.md) | Specialist domains: medicine, law, healthcare data, fintech, IoT, embedded, robotics, GIS, science |
 
 ## Common routes
 
