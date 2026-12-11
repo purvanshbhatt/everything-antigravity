@@ -2,6 +2,37 @@
 
 All notable changes to Everything Antigravity (EAG) are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] - 2026-12-10
+
+Toolkits for each field, skills for investors, founders and small businesses, and automatic publishing.
+
+### Added
+
+- **Toolkits.** `eag toolkit list` and `eag toolkit plan <field>` print a per-field checklist: the skills to start with, up to three core MCP servers, Marketplace plugins and the apps those servers drive. There are 17 toolkits.
+  - A plan adds nothing. It shows the live context budget first, and each server is added on its own with `eag mcp add <name>`.
+  - The law and medicine toolkits list no MCP servers, so client and patient data stays local.
+  - `/toolkit-setup` walks through the same plan inside Antigravity, one approved item at a time.
+- **`eag mcp remove <name>`** undoes an added server after a preview and a backup.
+- **MCP catalog: 53 → 66 servers** (57 official, 9 community), adding servers for game engines, 3D, design, audio and research.
+- **Venture capital (7 skills):** deal screening, investment memos, due diligence, valuation, cap table modeling, term sheet review and portfolio monitoring.
+- **Startups (9 skills):** fundraising process, data room, idea validation, go-to-market plan, runway and burn planning, accelerator applications, founder equity and vesting, incorporation checklist and board meetings.
+- **Small business (10 skills):**
+  - Money: bookkeeping, invoicing and collections, cash flow forecasting, quotes and proposals.
+  - Customers: local SEO, reviews and reputation, small business marketing.
+  - Operations: standard operating procedures, inventory and ordering, compliance calendar.
+- **Brand (3 skills):** brand guidelines with a design-tokens file, brand messaging and brand naming.
+- **A new `eag-startups-smb` index** for the venture, startup and small business skills.
+
+### Changed
+
+- **npm publishing is automatic.** When a new version reaches `main`, the publish workflow checks the registry and publishes it if it is not there yet. It uses npm trusted publishing when the repository is set as a trusted publisher, and the `NPM_TOKEN` secret otherwise.
+- `api-design` is now slash-only, reached through `eag-backend-apis`, to keep the visible footprint flat.
+- The finance skills state their limits up front: no investment, tax or legal advice, and no invented figures.
+
+### Fixed
+
+- `eag budget` no longer fails with a connection error when Antigravity leaves a stale daemon file behind. It tries the next one and says plainly when Antigravity is not running.
+
 ## [2.3.0] - 2026-12-06
 
 76 new skills for security teams, medicine, law, students, teachers, social media, article writing and data analysis.

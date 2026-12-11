@@ -79,7 +79,8 @@ Daily use
             (all accept --project <dir>)
   shield --text "<s>" | --file <path> | --cmd "<command>" [--json]   (exit 1 on findings)
   compact --file <log> | --text "<s>" [--summary-only]               Strip ANSI, collapse repeated lines
-  mcp list | show <name> | add <name> [--yes] [--force]
+  mcp list | show <name> | add <name> [--yes] [--force] | remove <name> [--yes]
+  toolkit list | plan <field> [--json]       Per-field checklist of skills, MCP servers, plugins and apps; adds nothing
 
 Environment: EAG_HOME (state dir, default ~/.gemini/eag), EAG_HOOK_PROFILE, EAG_DISABLED_HOOKS
 Docs: https://github.com/purvanshbhatt/everything-antigravity`;
@@ -410,6 +411,24 @@ const commands = {
       return 0;
     }
     const name = args._[2];
+    if (sub === 'remove') {
+      // Works for any server in the user's config, not only catalog ones.
+      const file = path.join(HOME, '.gemini', 'config', 'mcp_config.json');
+      let current = { mcpServers: {} };
+      if (fs.existsSync(file)) current = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (!name || !current.mcpServers || !current.mcpServers[name]) throw new UsageError(`"${name || ''}" is not in ${file}.`);
+      if (!args.yes) {
+        console.log(`Preview (not written). Would remove "${name}" from ${file}.\nRe-run with --yes to apply.`);
+        return 0;
+      }
+      const backup = path.join(EAG_HOME, 'backups', `mcp_config.${Date.now()}.json`);
+      fs.mkdirSync(path.dirname(backup), { recursive: true });
+      fs.copyFileSync(file, backup);
+      const { [name]: removed, ...rest } = current.mcpServers;
+      fs.writeFileSync(file, `${JSON.stringify({ ...current, mcpServers: rest }, null, 2)}\n`);
+      console.log(`Backed up previous config to ${backup}\nRemoved "${name}" from ${file}.`);
+      return 0;
+    }
     const entry = cat.servers[name];
     if (!entry) throw new UsageError(`Unknown server "${name || ''}". Run: eag mcp list`);
     if (sub === 'show') {
@@ -439,7 +458,71 @@ const commands = {
       console.log(`Added "${name}" to ${file}.${entry.requiresSecret ? ` Provide ${entry.requiresSecret} through Antigravity's MCP settings before enabling it.` : ''}`);
       return 0;
     }
-    throw new UsageError('mcp list | show <name> | add <name> [--yes]');
+    throw new UsageError('mcp list | show <name> | add <name> [--yes] | remove <name> [--yes]');
+  },
+
+  toolkit() {
+    const { loadToolkits, planToolkit } = require('../scripts/lib/toolkit');
+    const { toolkits, note, catalog } = loadToolkits(ROOT);
+    const sub = args._[1] || 'list';
+    if (sub === 'list') {
+      for (const [id, t] of Object.entries(toolkits)) console.log(`  ${id.padEnd(18)} ${t.title.padEnd(34)} ${dim(t.for)}`);
+      console.log(`\n${dim(note)}`);
+      return 0;
+    }
+    // "install" is accepted as a synonym, but a toolkit never adds anything in bulk: it prints the plan.
+    if (!['plan', 'show', 'install'].includes(sub)) throw new UsageError('toolkit list | plan <field> [--json]');
+    const id = args._[2];
+    const t = toolkits[id];
+    if (!t) throw new UsageError(`Unknown toolkit "${id || ''}". Run: eag toolkit list`);
+    let current = {};
+    try {
+      current = JSON.parse(fs.readFileSync(path.join(HOME, '.gemini', 'config', 'mcp_config.json'), 'utf8')).mcpServers || {};
+    } catch {
+      current = {};
+    }
+    const plan = { id, ...planToolkit(t, catalog, current), notice: t.notice || null };
+    const { readBudget } = require('../scripts/lib/budget');
+    // Async like `budget`: the live numbers are best-effort and the plan prints either way.
+    readBudget(HOME).catch(() => null).then((b) => {
+      if (args.json) {
+        console.log(JSON.stringify({ ...plan, budget: b ? { used: b.used, budget: b.budget, remaining: b.remaining, overBudget: b.overBudget } : null }, null, 2));
+        return;
+      }
+      console.log(`Toolkit: ${plan.title} (${id})\nFor: ${plan.for}`);
+      if (plan.notice) console.log(warn(`Note: ${plan.notice}`));
+      if (!b) {
+        console.log(`\nBudget: unknown (Antigravity is not running). Open Antigravity and run ${dim('eag budget')} before adding servers.`);
+      } else if (b.overBudget) {
+        console.log(`\n${bad(`Budget now: ${b.used.toLocaleString()} / ${b.budget.toLocaleString()} tokens, OVER by ${(-b.remaining).toLocaleString()}.`)} Antigravity is already hiding skills.`);
+        console.log(`  Make room first: switch off plugins you do not use on the Customizations page. Costliest: ${b.byPlugin.slice(0, 3).map((p) => `${p.plugin} ${p.tokens.toLocaleString()}`).join(', ')}.`);
+        console.log('  Adding MCP servers now pushes more skills out of the agent\'s view.');
+      } else {
+        console.log(`\nBudget now: ${b.used.toLocaleString()} / ${b.budget.toLocaleString()} tokens, ${ok(`${b.remaining.toLocaleString()} left`)}.`);
+      }
+      console.log(`\n1. Skills (already installed, cost nothing). Type / and the name:\n   ${plan.skills.map((s) => `/${s}`).join('  ')}`);
+      if (plan.mcp.length) {
+        console.log('\n2. MCP servers (eag adds them one at a time, after you confirm; each one costs budget):');
+        for (const s of plan.mcp) {
+          console.log(`   [${s.tier}] ${s.id}${s.already ? ok('  already added') : ''}${s.official ? '' : warn('  community')}${s.needsSecret ? `  needs ${s.needsSecret}` : ''}`);
+          console.log(dim(`      ${s.what}`));
+          console.log(dim(`      why: ${s.why}${s.security ? `\n      caution: ${s.security}` : ''}`));
+          if (!s.already) console.log(`      add: ${s.command}`);
+        }
+      } else {
+        console.log('\n2. MCP servers: none. This toolkit works from skills alone.');
+      }
+      if (plan.plugins.length) {
+        console.log('\n3. Marketplace plugins (you install each from its card in Antigravity):');
+        for (const p of plan.plugins) console.log(`   ${p.name}  ${dim(p.why)}`);
+      }
+      if (plan.apps.length) {
+        console.log('\n4. Apps (you download them):');
+        for (const a of plan.apps) console.log(`   ${a.name}  ${dim(`${a.why} ${a.url}`)}`);
+      }
+      console.log(`\n${dim('Nothing was added. After adding a server, run `eag budget` to see what it really costs. Undo with `eag mcp remove <name>`.')}`);
+    });
+    return undefined;
   },
 };
 

@@ -1,5 +1,6 @@
 ---
 name: api-design
+disable-model-invocation: true
 description: >-
   Designs and reviews REST, gRPC and GraphQL APIs: resources, errors, pagination, idempotency, versioning and contract tests.
 ---

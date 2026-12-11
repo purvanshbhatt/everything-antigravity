@@ -1,0 +1,1436 @@
+{
+  "version": 1,
+  "note": "A toolkit is a checklist, not a bundle. Every MCP server and plugin costs part of Antigravity's shared 20,000-token budget, so eag toolkit plan <field> adds nothing: add servers one at a time with eag mcp add <name>, install plugins from their Marketplace card, and run eag budget after each. Plugin names come from the Antigravity marketplaces and can change.",
+  "toolkits": {
+    "game-dev": {
+      "title": "Game development",
+      "for": "Game developers working in Unity, Unreal Engine, Godot or web engines, plus the 3D art that feeds them.",
+      "mcp": [
+        {
+          "id": "context7",
+          "tier": "core",
+          "why": "Current engine and library API docs, so the agent does not write against an old Unity, Unreal or Godot API."
+        },
+        {
+          "id": "godot",
+          "tier": "optional",
+          "why": "Lets the agent run a Godot project and read its errors. Add only if you use Godot."
+        },
+        {
+          "id": "unity",
+          "tier": "optional",
+          "why": "Lets the agent work inside the Unity Editor. Add only if you use Unity; community server."
+        },
+        {
+          "id": "unreal",
+          "tier": "optional",
+          "why": "Epic's own editor server. Add only if you use Unreal Engine with the Unreal MCP plugin on."
+        },
+        {
+          "id": "blender",
+          "tier": "optional",
+          "why": "Scene inspection and scripted modelling in Blender. Runs Python in Blender: read its security note."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "unity",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Unity's official plugin: curated Unity skills and the official integration."
+        },
+        {
+          "name": "meshy",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Text or image to 3D models, textured and exported in game-ready formats."
+        }
+      ],
+      "skills": [
+        "game-architecture",
+        "unity",
+        "unreal-engine",
+        "godot-engine",
+        "game-build",
+        "game-ui",
+        "level-design",
+        "game-ai",
+        "multiplayer-networking",
+        "shaders-glsl",
+        "blender-3d",
+        "game-publishing"
+      ],
+      "apps": [
+        {
+          "name": "Unity Hub",
+          "why": "Installs and manages Unity Editor versions.",
+          "url": "https://unity.com/download",
+          "usedBy": "unity",
+          "winget": "Unity.UnityHub",
+          "brew": "unity-hub"
+        },
+        {
+          "name": "Godot Engine",
+          "why": "The engine binary the godot server launches.",
+          "url": "https://godotengine.org/download/",
+          "usedBy": "godot",
+          "winget": "GodotEngine.GodotEngine",
+          "brew": "godot"
+        },
+        {
+          "name": "Blender",
+          "why": "The app the blender server connects to.",
+          "url": "https://www.blender.org/download/",
+          "usedBy": "blender",
+          "winget": "BlenderFoundation.Blender",
+          "brew": "blender"
+        },
+        {
+          "name": "Epic Games Launcher",
+          "why": "Installs Unreal Engine.",
+          "url": "https://www.unrealengine.com/en-US/download",
+          "usedBy": "unreal",
+          "winget": "EpicGames.EpicGamesLauncher",
+          "brew": "epic-games"
+        },
+        {
+          "name": "uv",
+          "why": "Provides uvx, which launches Python-based MCP servers.",
+          "url": "https://docs.astral.sh/uv/getting-started/installation/",
+          "usedBy": "blender",
+          "winget": "astral-sh.uv",
+          "brew": "uv"
+        }
+      ]
+    },
+    "web-frontend": {
+      "title": "Web frontend",
+      "for": "Frontend engineers building React, Next.js and other browser UIs.",
+      "mcp": [
+        {
+          "id": "chrome-devtools",
+          "tier": "core",
+          "why": "Real browser evidence: console errors, network, performance traces."
+        },
+        {
+          "id": "context7",
+          "tier": "core",
+          "why": "Version-correct framework docs for React, Next.js, Tailwind and friends."
+        },
+        {
+          "id": "shadcn",
+          "tier": "optional",
+          "why": "Browse and add shadcn/ui components from the registry."
+        },
+        {
+          "id": "figma",
+          "tier": "optional",
+          "why": "Pull design context and tokens from Figma frames you are implementing."
+        },
+        {
+          "id": "playwright",
+          "tier": "optional",
+          "why": "Scripted end-to-end exploration when the built-in browser is not enough."
+        },
+        {
+          "id": "next-devtools",
+          "tier": "optional",
+          "why": "Next.js runtime diagnostics. Add only for Next.js apps."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "chrome-devtools-plugin",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Chrome automation, debugging and performance analysis."
+        },
+        {
+          "name": "modern-web-guidance-plugin",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Current web platform best practices."
+        },
+        {
+          "name": "figma",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Design-to-code with Code Connect."
+        },
+        {
+          "name": "vercel-plugin",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Deploy and operate on Vercel."
+        },
+        {
+          "name": "netlify",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Deploy and operate on Netlify."
+        }
+      ],
+      "skills": [
+        "frontend-react-nextjs",
+        "react-patterns",
+        "typescript-patterns",
+        "tailwind-css",
+        "css-architecture",
+        "ui-polish",
+        "accessibility-a11y",
+        "web-performance",
+        "web-animation",
+        "state-management",
+        "forms-validation",
+        "e2e"
+      ],
+      "apps": [
+        {
+          "name": "Node.js LTS",
+          "why": "Runs npx-launched servers and JavaScript tooling.",
+          "url": "https://nodejs.org/en/download",
+          "usedBy": "chrome-devtools",
+          "winget": "OpenJS.NodeJS.LTS",
+          "brew": "node"
+        },
+        {
+          "name": "Google Chrome",
+          "why": "The browser the DevTools server drives.",
+          "url": "https://www.google.com/chrome/",
+          "usedBy": "chrome-devtools",
+          "winget": "Google.Chrome",
+          "brew": "google-chrome"
+        }
+      ]
+    },
+    "backend-apis": {
+      "title": "Backend and APIs",
+      "for": "Backend engineers building services, APIs and the databases behind them.",
+      "mcp": [
+        {
+          "id": "context7",
+          "tier": "core",
+          "why": "Version-correct docs for frameworks, ORMs and SDKs."
+        },
+        {
+          "id": "postgres",
+          "tier": "optional",
+          "why": "Inspect schemas and run queries on a development database."
+        },
+        {
+          "id": "redis",
+          "tier": "optional",
+          "why": "Inspect keys and cache behaviour. Add only if you use Redis."
+        },
+        {
+          "id": "github",
+          "tier": "optional",
+          "why": "Issues, pull requests and Actions beyond what the gh CLI covers."
+        },
+        {
+          "id": "sentry",
+          "tier": "optional",
+          "why": "Read production errors and traces while fixing them."
+        },
+        {
+          "id": "docker",
+          "tier": "optional",
+          "why": "Manage local containers for databases and services."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "postman",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "API design, testing and collections."
+        },
+        {
+          "name": "supabase",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Postgres, auth and storage on Supabase."
+        },
+        {
+          "name": "sentry",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Error monitoring setup and investigation."
+        },
+        {
+          "name": "auth0",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Authentication, SSO and RBAC."
+        },
+        {
+          "name": "railway",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Deploy services and databases."
+        }
+      ],
+      "skills": [
+        "api-design",
+        "api-scaffold",
+        "api-security",
+        "api-testing",
+        "auth-patterns",
+        "backend-patterns",
+        "database-design",
+        "database-migrations",
+        "postgres-patterns",
+        "sql-optimization",
+        "webhooks",
+        "background-jobs"
+      ],
+      "apps": [
+        {
+          "name": "Docker Desktop",
+          "why": "Local containers and the Docker engine the server talks to.",
+          "url": "https://www.docker.com/products/docker-desktop/",
+          "usedBy": "docker",
+          "winget": "Docker.DockerDesktop",
+          "brew": "docker-desktop"
+        },
+        {
+          "name": "PostgreSQL",
+          "why": "A local database for the postgres server to connect to.",
+          "url": "https://www.postgresql.org/download/",
+          "usedBy": "postgres",
+          "winget": "PostgreSQL.PostgreSQL.17",
+          "brew": "postgresql@17"
+        },
+        {
+          "name": "Postman",
+          "why": "Manual API calls and collections.",
+          "url": "https://www.postman.com/downloads/",
+          "usedBy": "api-testing",
+          "winget": "Postman.Postman",
+          "brew": "postman"
+        },
+        {
+          "name": "k6",
+          "why": "Scripted load and smoke tests for APIs.",
+          "url": "https://grafana.com/docs/k6/latest/set-up/install-k6/",
+          "usedBy": "api-testing",
+          "winget": "GrafanaLabs.k6",
+          "brew": "k6"
+        }
+      ]
+    },
+    "mobile": {
+      "title": "Mobile apps",
+      "for": "Mobile developers building iOS, Android, Flutter or React Native apps.",
+      "mcp": [
+        {
+          "id": "context7",
+          "tier": "core",
+          "why": "Version-correct docs for SwiftUI, Jetpack Compose, Flutter and React Native."
+        },
+        {
+          "id": "firebase",
+          "tier": "optional",
+          "why": "Auth, Firestore, Crashlytics and push from the agent. Add only if you use Firebase."
+        },
+        {
+          "id": "sentry",
+          "tier": "optional",
+          "why": "Crash and performance data while debugging."
+        },
+        {
+          "id": "figma",
+          "tier": "optional",
+          "why": "Design context for screens you are implementing."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "flutter",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Official Dart and Flutter skills, rules and the Dart MCP server."
+        },
+        {
+          "name": "android-cli-plugin",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Core Android tools and knowledge."
+        },
+        {
+          "name": "firebase",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Firebase backend, AI and operations."
+        },
+        {
+          "name": "mobbin",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Real app screens as design references."
+        }
+      ],
+      "skills": [
+        "react-native-expo",
+        "flutter-mobile",
+        "ios-app-development",
+        "swiftui",
+        "swift-concurrency",
+        "android-jetpack-compose",
+        "kotlin-multiplatform",
+        "kotlin-coroutines",
+        "mobile-performance",
+        "push-notifications",
+        "app-store-release",
+        "i18n-localization"
+      ],
+      "apps": [
+        {
+          "name": "Android Studio",
+          "why": "Android SDK, emulator and Gradle tooling.",
+          "url": "https://developer.android.com/studio",
+          "usedBy": "android-jetpack-compose",
+          "winget": "Google.AndroidStudio",
+          "brew": "android-studio"
+        },
+        {
+          "name": "Xcode",
+          "why": "Apple's toolchain and simulators (macOS only, from the Mac App Store).",
+          "url": "https://developer.apple.com/xcode/",
+          "usedBy": "ios-app-development"
+        },
+        {
+          "name": "Flutter SDK",
+          "why": "The flutter and dart command-line tools.",
+          "url": "https://docs.flutter.dev/get-started/install",
+          "usedBy": "flutter-mobile",
+          "brew": "flutter"
+        },
+        {
+          "name": "Node.js LTS",
+          "why": "Runs npx-launched servers and JavaScript tooling.",
+          "url": "https://nodejs.org/en/download",
+          "usedBy": "react-native-expo",
+          "winget": "OpenJS.NodeJS.LTS",
+          "brew": "node"
+        }
+      ]
+    },
+    "data-science": {
+      "title": "Data science and ML",
+      "for": "Data scientists and analysts who explore data, build models and report results.",
+      "mcp": [
+        {
+          "id": "duckdb",
+          "tier": "core",
+          "why": "SQL over local CSV and Parquet files with no server and no secret."
+        },
+        {
+          "id": "jupyter",
+          "tier": "core",
+          "why": "Lets the agent run notebook cells and see outputs. Needs your local Jupyter token."
+        },
+        {
+          "id": "huggingface",
+          "tier": "optional",
+          "why": "Search models, datasets and papers on the Hub."
+        },
+        {
+          "id": "bigquery",
+          "tier": "optional",
+          "why": "Warehouse queries. Add only if your data lives in BigQuery."
+        },
+        {
+          "id": "postgres",
+          "tier": "optional",
+          "why": "Query an application or analytics database."
+        },
+        {
+          "id": "arxiv",
+          "tier": "optional",
+          "why": "Find and read papers behind a method."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "data-agent-kit-plugin",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Data engineering skills for Google Cloud: pipelines, dbt, Spark, BigQuery."
+        },
+        {
+          "name": "looker",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Explore governed data and dashboards in Looker."
+        },
+        {
+          "name": "gsheets",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Read and write Google Sheets."
+        },
+        {
+          "name": "databricks",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Databricks CLI, jobs, pipelines and model serving."
+        }
+      ],
+      "skills": [
+        "exploratory-data-analysis",
+        "data-cleaning",
+        "data-visualization",
+        "statistical-inference",
+        "regression-modeling",
+        "time-series-forecasting",
+        "jupyter-notebooks",
+        "duckdb-analytics",
+        "ml-evaluation",
+        "pytorch-training",
+        "ml-experiment-tracking",
+        "data-storytelling"
+      ],
+      "apps": [
+        {
+          "name": "uv",
+          "why": "Provides uvx, which launches Python-based MCP servers.",
+          "url": "https://docs.astral.sh/uv/getting-started/installation/",
+          "usedBy": "duckdb",
+          "winget": "astral-sh.uv",
+          "brew": "uv"
+        },
+        {
+          "name": "Python 3.13",
+          "why": "The interpreter for notebooks and analysis scripts.",
+          "url": "https://www.python.org/downloads/",
+          "usedBy": "jupyter-notebooks",
+          "winget": "Python.Python.3.13",
+          "brew": "python@3.13"
+        },
+        {
+          "name": "JupyterLab Desktop",
+          "why": "A local JupyterLab server for the jupyter server to attach to.",
+          "url": "https://github.com/jupyterlab/jupyterlab-desktop",
+          "usedBy": "jupyter",
+          "winget": "ProjectJupyter.JupyterLab",
+          "brew": "jupyterlab-app"
+        },
+        {
+          "name": "DuckDB CLI",
+          "why": "Run and check queries outside the agent.",
+          "url": "https://duckdb.org/docs/installation/",
+          "usedBy": "duckdb-analytics",
+          "winget": "DuckDB.cli",
+          "brew": "duckdb"
+        }
+      ]
+    },
+    "cloud-devops": {
+      "title": "Cloud and DevOps",
+      "for": "Platform, SRE and DevOps engineers who ship and run infrastructure.",
+      "mcp": [
+        {
+          "id": "docker",
+          "tier": "core",
+          "why": "Build, run and inspect containers locally; no secret."
+        },
+        {
+          "id": "kubernetes",
+          "tier": "optional",
+          "why": "Inspect and debug clusters. Acts with your kube context: read its security note."
+        },
+        {
+          "id": "terraform",
+          "tier": "optional",
+          "why": "Provider and module docs, and HCP Terraform workspaces."
+        },
+        {
+          "id": "gcloud",
+          "tier": "optional",
+          "why": "Operate Google Cloud. Add only the cloud you use."
+        },
+        {
+          "id": "aws",
+          "tier": "optional",
+          "why": "Operate AWS. Add only the cloud you use."
+        },
+        {
+          "id": "grafana",
+          "tier": "optional",
+          "why": "Query dashboards, metrics and logs during incidents."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "google-cloud-developer",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Google Cloud onboarding, auth and service guidance."
+        },
+        {
+          "name": "cloudflare",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Workers, storage and edge platform skills."
+        },
+        {
+          "name": "datadog",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Logs, metrics and traces from Datadog."
+        },
+        {
+          "name": "grafana-cloud-mcp",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Grafana Cloud metrics, logs, traces and alerts."
+        },
+        {
+          "name": "incident-io",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Incident response, on-call and runbooks."
+        }
+      ],
+      "skills": [
+        "cloud-devops",
+        "docker-containers",
+        "kubernetes-gke",
+        "terraform-iac",
+        "ci-cd-github-actions",
+        "helm-charts",
+        "gitops-argocd",
+        "observability-otel",
+        "incident-response",
+        "runbooks-oncall",
+        "secrets-management",
+        "finops-cost"
+      ],
+      "apps": [
+        {
+          "name": "Docker Desktop",
+          "why": "Local containers and the Docker engine the server talks to.",
+          "url": "https://www.docker.com/products/docker-desktop/",
+          "usedBy": "docker",
+          "winget": "Docker.DockerDesktop",
+          "brew": "docker-desktop"
+        },
+        {
+          "name": "kubectl",
+          "why": "The Kubernetes command-line client.",
+          "url": "https://kubernetes.io/docs/tasks/tools/",
+          "usedBy": "kubernetes-gke",
+          "winget": "Kubernetes.kubectl",
+          "brew": "kubernetes-cli"
+        },
+        {
+          "name": "Terraform",
+          "why": "Plan and apply infrastructure as code.",
+          "url": "https://developer.hashicorp.com/terraform/install",
+          "usedBy": "terraform-iac",
+          "winget": "Hashicorp.Terraform",
+          "brew": "hashicorp/tap/terraform"
+        },
+        {
+          "name": "Google Cloud CLI",
+          "why": "The gcloud command the server wraps.",
+          "url": "https://cloud.google.com/sdk/docs/install",
+          "usedBy": "gcloud",
+          "winget": "Google.CloudSDK",
+          "brew": "gcloud-cli"
+        },
+        {
+          "name": "Helm",
+          "why": "Package and release Kubernetes apps.",
+          "url": "https://helm.sh/docs/intro/install/",
+          "usedBy": "helm-charts",
+          "winget": "Helm.Helm",
+          "brew": "helm"
+        },
+        {
+          "name": "GitHub CLI",
+          "why": "Inspect and rerun workflow runs.",
+          "url": "https://cli.github.com/",
+          "usedBy": "ci-cd-github-actions",
+          "winget": "GitHub.cli",
+          "brew": "gh"
+        }
+      ]
+    },
+    "security": {
+      "title": "Security (defensive)",
+      "for": "Application security engineers, SOC analysts and developers who review code and respond to incidents.",
+      "mcp": [
+        {
+          "id": "semgrep",
+          "tier": "core",
+          "why": "Local static analysis with no secret; findings the agent can fix and re-scan."
+        },
+        {
+          "id": "snyk",
+          "tier": "optional",
+          "why": "Dependency, container and IaC vulnerability scans."
+        },
+        {
+          "id": "github",
+          "tier": "optional",
+          "why": "Code scanning, secret scanning and Dependabot alerts on your repos."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "virustotal",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "File, URL, domain and IP reputation and analysis."
+        },
+        {
+          "name": "crowdstrike",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Falcon detections, cases and threat intel."
+        },
+        {
+          "name": "endor-labs-agent-kit",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "SCA remediation and CI/CD posture workflows."
+        },
+        {
+          "name": "sonarqube",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Code quality and security verification."
+        },
+        {
+          "name": "orca-security",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Cloud risk, attack paths and compliance posture."
+        }
+      ],
+      "skills": [
+        "security-audit",
+        "security-scan",
+        "threat-modeling",
+        "static-analysis",
+        "vulnerability-management",
+        "supply-chain-security",
+        "secrets-management",
+        "detection-engineering",
+        "siem-log-analysis",
+        "security-incident-response",
+        "malware-triage",
+        "phishing-analysis"
+      ],
+      "apps": [
+        {
+          "name": "Semgrep CLI",
+          "why": "The semgrep binary that provides the MCP server.",
+          "url": "https://semgrep.dev/docs/getting-started/quickstart",
+          "usedBy": "semgrep",
+          "brew": "semgrep"
+        },
+        {
+          "name": "Trivy",
+          "why": "Scan images, filesystems and SBOMs for known vulnerabilities.",
+          "url": "https://trivy.dev/",
+          "usedBy": "supply-chain-security",
+          "winget": "AquaSecurity.Trivy",
+          "brew": "trivy"
+        },
+        {
+          "name": "Gitleaks",
+          "why": "Find committed secrets in a repo and its history.",
+          "url": "https://github.com/gitleaks/gitleaks",
+          "usedBy": "secrets-management",
+          "winget": "Gitleaks.Gitleaks",
+          "brew": "gitleaks"
+        }
+      ]
+    },
+    "design-branding": {
+      "title": "Design and branding",
+      "for": "Product and brand designers who create identities, design systems and UI.",
+      "mcp": [
+        {
+          "id": "figma",
+          "tier": "core",
+          "why": "Read frames, variables and components; write back to Figma files."
+        },
+        {
+          "id": "canva",
+          "tier": "optional",
+          "why": "Create and resize brand assets and decks in Canva."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "figma",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Design-to-code, Code Connect and file editing."
+        },
+        {
+          "name": "canva",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Create, edit, resize and brand-check Canva designs."
+        },
+        {
+          "name": "mobbin",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Real app screens as design references."
+        },
+        {
+          "name": "kling-ai",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Image generation and editing for concept art and mockups."
+        }
+      ],
+      "skills": [
+        "visual-identity",
+        "brand-discovery",
+        "brand-guidelines",
+        "brand-messaging",
+        "brand-naming",
+        "design-systems",
+        "ui-ux-design",
+        "ui-polish",
+        "svg-graphics",
+        "ai-image-generation",
+        "idea-to-design",
+        "presentation-slides"
+      ],
+      "apps": [
+        {
+          "name": "Figma desktop",
+          "why": "Open and edit the files the figma server reads.",
+          "url": "https://www.figma.com/downloads/",
+          "usedBy": "figma",
+          "winget": "Figma.Figma",
+          "brew": "figma"
+        }
+      ]
+    },
+    "video-social": {
+      "title": "Video and social content",
+      "for": "Creators and social media managers who script, edit and publish video and posts.",
+      "mcp": [
+        {
+          "id": "elevenlabs",
+          "tier": "optional",
+          "why": "Voiceover, sound effects and transcription. Spends ElevenLabs credits."
+        },
+        {
+          "id": "canva",
+          "tier": "optional",
+          "why": "Thumbnails, covers and social graphics in Canva."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "invideo",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "AI video editing on a real timeline."
+        },
+        {
+          "name": "kling-ai",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Image and video generation."
+        },
+        {
+          "name": "scriptivox",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Transcription, show notes and subtitles."
+        },
+        {
+          "name": "canva",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Design and resize social assets."
+        },
+        {
+          "name": "zapier",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Automate publishing across social apps."
+        }
+      ],
+      "skills": [
+        "video-production-pipeline",
+        "video-render",
+        "video-captions-and-clipping",
+        "remotion-motion-graphics",
+        "ffmpeg-multimedia",
+        "short-form-video-scripts",
+        "youtube-channel",
+        "tiktok-content",
+        "instagram-content",
+        "social-content-calendar",
+        "social-voiceover-and-audio",
+        "podcast-production"
+      ],
+      "apps": [
+        {
+          "name": "FFmpeg",
+          "why": "Cut, transcode, caption and mix from the command line.",
+          "url": "https://ffmpeg.org/download.html",
+          "usedBy": "ffmpeg-multimedia",
+          "winget": "Gyan.FFmpeg",
+          "brew": "ffmpeg"
+        },
+        {
+          "name": "Audacity",
+          "why": "Record and clean up audio.",
+          "url": "https://www.audacityteam.org/download/",
+          "usedBy": "podcast-production",
+          "winget": "Audacity.Audacity",
+          "brew": "audacity"
+        },
+        {
+          "name": "Node.js LTS",
+          "why": "Runs npx-launched servers and JavaScript tooling.",
+          "url": "https://nodejs.org/en/download",
+          "usedBy": "remotion-motion-graphics",
+          "winget": "OpenJS.NodeJS.LTS",
+          "brew": "node"
+        }
+      ]
+    },
+    "marketing-growth": {
+      "title": "Marketing and growth",
+      "for": "Marketers and growth leads who plan campaigns, write copy and read the numbers.",
+      "mcp": [
+        {
+          "id": "exa",
+          "tier": "core",
+          "why": "Competitor, audience and keyword research on the live web; works without a key."
+        },
+        {
+          "id": "hubspot",
+          "tier": "optional",
+          "why": "Read and update CRM contacts, companies and deals."
+        },
+        {
+          "id": "posthog",
+          "tier": "optional",
+          "why": "Funnels, experiments and product analytics."
+        },
+        {
+          "id": "canva",
+          "tier": "optional",
+          "why": "Campaign graphics from brand templates."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "semrush",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Keyword research, site audits and competitor data."
+        },
+        {
+          "name": "adspirer-analytics",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Read-only spend, CPA and ROAS across ad platforms, GA4 and Search Console."
+        },
+        {
+          "name": "wordpress",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Draft and publish posts and pages."
+        },
+        {
+          "name": "whywontai",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "See what AI crawlers get from a website."
+        },
+        {
+          "name": "zapier",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Automate hand-offs between marketing apps."
+        }
+      ],
+      "skills": [
+        "growth-marketing",
+        "go-to-market-plan",
+        "content-marketing",
+        "seo-audit",
+        "ai-search-visibility",
+        "copywriting",
+        "email-marketing",
+        "paid-advertising",
+        "ab-testing",
+        "product-analytics",
+        "marketing-launch",
+        "headlines-and-hooks"
+      ],
+      "apps": []
+    },
+    "startup-founder": {
+      "title": "Startup founder",
+      "for": "Founders who validate an idea, build the first product and raise money.",
+      "mcp": [
+        {
+          "id": "context7",
+          "tier": "core",
+          "why": "Correct docs while building the product quickly."
+        },
+        {
+          "id": "stripe",
+          "tier": "optional",
+          "why": "Products, prices, customers and payment data."
+        },
+        {
+          "id": "supabase",
+          "tier": "optional",
+          "why": "Database, auth and storage for the MVP."
+        },
+        {
+          "id": "vercel",
+          "tier": "optional",
+          "why": "Deployments, logs and domains."
+        },
+        {
+          "id": "posthog",
+          "tier": "optional",
+          "why": "Activation and retention numbers."
+        },
+        {
+          "id": "linear",
+          "tier": "optional",
+          "why": "Issues and roadmap."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "stripe",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Payments and billing."
+        },
+        {
+          "name": "supabase",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Supabase skills and project access."
+        },
+        {
+          "name": "vercel-plugin",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Build and deploy on Vercel."
+        },
+        {
+          "name": "linear",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Issues, projects and documents."
+        },
+        {
+          "name": "granola",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Meeting notes from customer and investor calls."
+        }
+      ],
+      "skills": [
+        "startup-idea-validation",
+        "business-plan",
+        "pitch-deck",
+        "fundraising-process",
+        "runway-and-burn-planning",
+        "founder-equity-and-vesting",
+        "go-to-market-plan",
+        "pricing-strategy",
+        "unit-economics",
+        "product-discovery",
+        "product-requirements",
+        "investor-updates"
+      ],
+      "apps": [
+        {
+          "name": "Node.js LTS",
+          "why": "Runs npx-launched servers and JavaScript tooling.",
+          "url": "https://nodejs.org/en/download",
+          "usedBy": "context7",
+          "winget": "OpenJS.NodeJS.LTS",
+          "brew": "node"
+        }
+      ]
+    },
+    "venture-capital": {
+      "title": "Venture capital",
+      "for": "Investors and analysts who screen deals, run diligence and track a portfolio.",
+      "mcp": [
+        {
+          "id": "exa",
+          "tier": "core",
+          "why": "Company, market and founder research on the live web; works without a key."
+        },
+        {
+          "id": "fetch",
+          "tier": "core",
+          "why": "Read a company page, filing or article the agent was given; no secret."
+        },
+        {
+          "id": "notion",
+          "tier": "optional",
+          "why": "Deal notes and memos in your workspace."
+        },
+        {
+          "id": "deepwiki",
+          "tier": "optional",
+          "why": "Technical diligence on a public code repository."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "ideals",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Read documents in Ideals virtual data rooms."
+        },
+        {
+          "name": "granola",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Notes from founder and partner meetings."
+        },
+        {
+          "name": "gsheets",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Models and cap tables in Google Sheets."
+        },
+        {
+          "name": "gslides",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Read and edit decks."
+        }
+      ],
+      "skills": [
+        "vc-deal-screening",
+        "investment-memo",
+        "startup-due-diligence",
+        "startup-valuation",
+        "cap-table-modeling",
+        "term-sheet-review",
+        "portfolio-monitoring",
+        "startup-data-room",
+        "market-research",
+        "competitive-analysis",
+        "financial-modeling",
+        "spreadsheet-modeling"
+      ],
+      "apps": [
+        {
+          "name": "LibreOffice",
+          "why": "Opens and converts DOCX, XLSX and PPTX files; headless conversion from the command line.",
+          "url": "https://www.libreoffice.org/download/download-libreoffice/",
+          "usedBy": "spreadsheet-modeling",
+          "winget": "TheDocumentFoundation.LibreOffice",
+          "brew": "libreoffice"
+        }
+      ]
+    },
+    "small-business": {
+      "title": "Small business",
+      "for": "Owners and operators who run sales, books, marketing and admin themselves.",
+      "mcp": [
+        {
+          "id": "stripe",
+          "tier": "optional",
+          "why": "Invoices, customers and payment data."
+        },
+        {
+          "id": "hubspot",
+          "tier": "optional",
+          "why": "Contacts and deals, if you use HubSpot as the CRM."
+        },
+        {
+          "id": "shopify-dev",
+          "tier": "optional",
+          "why": "Docs and schema help when customising a Shopify store or app."
+        },
+        {
+          "id": "canva",
+          "tier": "optional",
+          "why": "Flyers, menus and social graphics."
+        },
+        {
+          "id": "notion",
+          "tier": "optional",
+          "why": "Procedures and shared notes."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "gmail",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Search, draft and send email."
+        },
+        {
+          "name": "gcalendar",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Scheduling and availability."
+        },
+        {
+          "name": "gsheets",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Bookkeeping and inventory sheets."
+        },
+        {
+          "name": "zohobooks-antigravity",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Invoicing, bills and banking in Zoho Books."
+        },
+        {
+          "name": "stripe",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Payments and billing."
+        }
+      ],
+      "skills": [
+        "small-business-bookkeeping",
+        "invoicing-and-collections",
+        "cash-flow-forecasting",
+        "quotes-and-proposals",
+        "local-seo",
+        "small-business-marketing",
+        "reviews-and-reputation",
+        "standard-operating-procedures",
+        "inventory-and-ordering",
+        "business-compliance-calendar",
+        "customer-support",
+        "ecommerce"
+      ],
+      "apps": []
+    },
+    "education": {
+      "title": "Education and teaching",
+      "for": "Teachers, tutors and course designers who plan lessons, build materials and give feedback.",
+      "mcp": [
+        {
+          "id": "fetch",
+          "tier": "core",
+          "why": "Read a source page or open textbook chapter to build materials from; no secret."
+        },
+        {
+          "id": "notion",
+          "tier": "optional",
+          "why": "Course wiki and lesson plans."
+        },
+        {
+          "id": "arxiv",
+          "tier": "optional",
+          "why": "Primary papers for higher-education reading lists."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "gdocs",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Draft and edit handouts and feedback."
+        },
+        {
+          "name": "gslides",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Lecture slides."
+        },
+        {
+          "name": "gsheets",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Gradebooks and rubrics."
+        },
+        {
+          "name": "gdrive",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Find and share course files."
+        }
+      ],
+      "skills": [
+        "lesson-planning",
+        "curriculum-design",
+        "assessment-design",
+        "rubrics-and-grading",
+        "differentiated-instruction",
+        "worksheets-and-handouts",
+        "study-guides-and-flashcards",
+        "student-feedback-reports",
+        "lms-course-setup",
+        "lecture-notes",
+        "socratic-tutor",
+        "exam-prep"
+      ],
+      "apps": [
+        {
+          "name": "Anki",
+          "why": "Spaced-repetition flashcards; imports the decks the skill writes.",
+          "url": "https://apps.ankiweb.net/",
+          "usedBy": "study-guides-and-flashcards",
+          "winget": "Anki.Anki",
+          "brew": "anki"
+        },
+        {
+          "name": "Pandoc",
+          "why": "Converts Markdown to DOCX, PDF and HTML.",
+          "url": "https://pandoc.org/installing.html",
+          "usedBy": "worksheets-and-handouts",
+          "winget": "JohnMacFarlane.Pandoc",
+          "brew": "pandoc"
+        }
+      ]
+    },
+    "research-writing": {
+      "title": "Research and writing",
+      "for": "Researchers, students and writers who review literature and produce papers, reports and articles.",
+      "mcp": [
+        {
+          "id": "arxiv",
+          "tier": "core",
+          "why": "Search and read papers; no secret."
+        },
+        {
+          "id": "fetch",
+          "tier": "core",
+          "why": "Read a cited page to check a claim; no secret."
+        },
+        {
+          "id": "pubmed",
+          "tier": "optional",
+          "why": "Biomedical and life-science literature."
+        },
+        {
+          "id": "exa",
+          "tier": "optional",
+          "why": "Semantic web search for sources beyond papers."
+        },
+        {
+          "id": "notion",
+          "tier": "optional",
+          "why": "Notes and drafts in your workspace."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "scientific-literature",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Search and synthesise literature, trials and preprints."
+        },
+        {
+          "name": "egm",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Develop ideas with context and review drafts with fresh eyes."
+        },
+        {
+          "name": "gdocs",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Draft and edit in Google Docs."
+        }
+      ],
+      "skills": [
+        "literature-review",
+        "research-synthesis",
+        "citations-and-references",
+        "fact-checking",
+        "whitepaper-writing",
+        "article-writing",
+        "editing",
+        "de-slop-prose",
+        "grant-writing",
+        "technical-blogging",
+        "doc-co-writing",
+        "knowledge-management"
+      ],
+      "apps": [
+        {
+          "name": "Zotero",
+          "why": "Reference manager for collecting sources and exporting citations.",
+          "url": "https://www.zotero.org/download/",
+          "usedBy": "citations-and-references",
+          "winget": "DigitalScholar.Zotero",
+          "brew": "zotero"
+        },
+        {
+          "name": "Pandoc",
+          "why": "Converts Markdown to DOCX, PDF and HTML.",
+          "url": "https://pandoc.org/installing.html",
+          "usedBy": "citations-and-references",
+          "winget": "JohnMacFarlane.Pandoc",
+          "brew": "pandoc"
+        },
+        {
+          "name": "uv",
+          "why": "Provides uvx, which launches Python-based MCP servers.",
+          "url": "https://docs.astral.sh/uv/getting-started/installation/",
+          "usedBy": "arxiv",
+          "winget": "astral-sh.uv",
+          "brew": "uv"
+        }
+      ]
+    },
+    "legal": {
+      "title": "Legal work",
+      "for": "Lawyers, paralegals and legal operations staff who research, draft and review documents.",
+      "noServers": true,
+      "notice": "Not legal advice: a qualified lawyer must review every output, and client names, facts and privileged documents must stay out of prompts, servers and plugins.",
+      "mcp": [],
+      "plugins": [
+        {
+          "name": "courtlistener",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Public U.S. case law and dockets, with citation checks. Search by legal issue, never by client facts."
+        },
+        {
+          "name": "descrybe-legal-engine",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "U.S. case law, statutes and rules; checks quotations against opinions."
+        },
+        {
+          "name": "legal-data-hunter",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "Primary sources across many jurisdictions."
+        },
+        {
+          "name": "midpage",
+          "marketplace": "antigravity-plugins-partners",
+          "why": "U.S. case law, statutes and live dockets (needs a Midpage account)."
+        }
+      ],
+      "skills": [
+        "contract-review",
+        "contract-drafting",
+        "legal-research-memo",
+        "legal-citations",
+        "legal-document-summary",
+        "litigation-support",
+        "privacy-policy-and-terms",
+        "policy-drafting",
+        "intellectual-property",
+        "gdpr-privacy",
+        "open-source-licensing",
+        "docx-documents"
+      ],
+      "apps": [
+        {
+          "name": "LibreOffice",
+          "why": "Opens and converts DOCX, XLSX and PPTX files; headless conversion from the command line.",
+          "url": "https://www.libreoffice.org/download/download-libreoffice/",
+          "usedBy": "docx-documents",
+          "winget": "TheDocumentFoundation.LibreOffice",
+          "brew": "libreoffice"
+        },
+        {
+          "name": "Pandoc",
+          "why": "Converts Markdown to DOCX, PDF and HTML.",
+          "url": "https://pandoc.org/installing.html",
+          "usedBy": "docx-documents",
+          "winget": "JohnMacFarlane.Pandoc",
+          "brew": "pandoc"
+        }
+      ]
+    },
+    "medicine": {
+      "title": "Medicine and clinical work",
+      "for": "Clinicians, students and clinical researchers who read evidence and write clinical or patient documents.",
+      "noServers": true,
+      "notice": "Not medical advice: a licensed clinician must verify every output, and patient names, records and any identifiable health data must stay out of prompts, servers and plugins.",
+      "mcp": [],
+      "plugins": [
+        {
+          "name": "scientific-literature",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Search literature, clinical trials and preprints. Query by topic, never by patient details."
+        },
+        {
+          "name": "google-health-developer",
+          "marketplace": "antigravity-plugins-official",
+          "why": "Official Google Health API documentation for developers."
+        }
+      ],
+      "skills": [
+        "clinical-reasoning",
+        "clinical-documentation",
+        "evidence-based-medicine",
+        "medical-literature-search",
+        "drug-information-lookup",
+        "patient-education-materials",
+        "clinical-research-protocols",
+        "medical-coding",
+        "hipaa-compliance",
+        "healthcare-fhir",
+        "literature-review",
+        "citations-and-references"
+      ],
+      "apps": [
+        {
+          "name": "Zotero",
+          "why": "Reference manager for collecting sources and exporting citations.",
+          "url": "https://www.zotero.org/download/",
+          "usedBy": "literature-review",
+          "winget": "DigitalScholar.Zotero",
+          "brew": "zotero"
+        }
+      ]
+    }
+  }
+}

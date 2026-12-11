@@ -1,12 +1,23 @@
 name: Publish to npm
 
+# Publishes on its own when a new version reaches main: the job compares package.json
+# with the registry and does nothing if that version is already published.
+# Auth: npm trusted publishing (OIDC) when this repository is set as a trusted publisher
+# for the package on npmjs.com; otherwise the NPM_TOKEN repository secret.
 on:
+  push:
+    branches: [main]
+    paths: [package.json]
   release:
     types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -18,21 +29,36 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          # Node 24 ships npm 11.5+, which trusted publishing needs.
+          node-version: 24
           registry-url: https://registry.npmjs.org
+      - name: Is this version already on npm?
+        id: check
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          # npm view exits 0 and prints nothing for a version that does not exist.
+          if [ -n "$(npm view "everything-antigravity@$V" version 2>/dev/null)" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "v$V is already on npm; nothing to do."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "v$V is not on npm yet; publishing."
+          fi
+      - name: Manifest versions match
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          for f in plugin.json gemini-extension.json; do
+            W="$(node -p "require('./$f').version")"
+            [ "$W" = "$V" ] || { echo "$f is $W, package.json is $V"; exit 1; }
+          done
       - name: Validate and test
+        if: steps.check.outputs.publish == 'true'
         run: |
           node bin/eag.js validate --strict
           npm test
-      - name: Versions match the release tag
-        if: github.event_name == 'release'
-        run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          for f in package.json plugin.json gemini-extension.json; do
-            V="$(node -p "require('./$f').version")"
-            [ "$V" = "$TAG" ] || { echo "$f is $V, tag is $TAG"; exit 1; }
-          done
       - name: Publish
+        if: steps.check.outputs.publish == 'true'
         run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

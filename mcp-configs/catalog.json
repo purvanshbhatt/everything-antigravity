@@ -28,6 +28,17 @@
         ]
       }
     },
+    "hubspot": {
+      "category": "business",
+      "description": "HubSpot remote MCP (official): search and update CRM records: contacts, companies, deals, tickets.",
+      "when": "CRM lookups and updates from the agent. First create a custom MCP connector in your HubSpot account, then connect with that connector's OAuth credentials.",
+      "official": true,
+      "security": "Writes land in the CRM and its audit log. CRM records hold personal data: keep exports out of the repo. Accounts with Sensitive Data turned on block conversation data.",
+      "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+      "config": {
+        "url": "https://mcp.hubspot.com"
+      }
+    },
     "aws": {
       "category": "cloud",
       "description": "AWS MCP Server (managed) via the SigV4 proxy: call AWS APIs, run guided agent workflows, search AWS docs.",
@@ -174,6 +185,20 @@
         "url": "https://mcp.vercel.com"
       }
     },
+    "semgrep": {
+      "category": "coding",
+      "description": "Semgrep MCP (official, built into the semgrep CLI): scan code for security bugs with Semgrep rules and custom rules, and read findings.",
+      "when": "Static analysis during code review. Install the CLI first (brew install semgrep; other installers are in the source README).",
+      "official": true,
+      "security": "Runs locally and reads the source files you point it at. Community rules need no login; Semgrep AppSec Platform features need a token in the environment. The standalone semgrep-mcp package and repo are deprecated.",
+      "source": "https://github.com/semgrep/semgrep/tree/develop/cli/src/semgrep/mcp",
+      "config": {
+        "command": "semgrep",
+        "args": [
+          "mcp"
+        ]
+      }
+    },
     "serena": {
       "category": "coding",
       "description": "Serena: LSP-backed semantic code navigation and symbol-level editing for 30+ languages.",
@@ -205,6 +230,26 @@
         ]
       }
     },
+    "jupyter": {
+      "category": "data",
+      "description": "Jupyter MCP Server (Datalayer, community): read, edit and run notebook cells on a running JupyterLab server, with image output.",
+      "when": "Notebook work where the agent should run cells and see results. Start JupyterLab first; JUPYTER_URL is usually http://localhost:8888.",
+      "requiresSecret": "JUPYTER_URL, JUPYTER_TOKEN",
+      "official": false,
+      "security": "Runs arbitrary code in the kernel with your user rights. Point it at a local, token-protected server only, never a shared or production hub.",
+      "source": "https://github.com/datalayer/jupyter-mcp-server",
+      "config": {
+        "command": "uvx",
+        "args": [
+          "jupyter-mcp-server@latest"
+        ],
+        "env": {
+          "JUPYTER_URL": "<JUPYTER_URL>",
+          "JUPYTER_TOKEN": "<JUPYTER_TOKEN>",
+          "ALLOW_IMG_OUTPUT": "true"
+        }
+      }
+    },
     "bigquery": {
       "category": "database",
       "description": "Google-managed BigQuery remote MCP: list datasets and tables, read schemas, run SQL queries.",
@@ -219,6 +264,23 @@
           "X-goog-user-project": "<GCP_PROJECT_ID>"
         },
         "url": "https://bigquery.googleapis.com/mcp"
+      }
+    },
+    "duckdb": {
+      "category": "database",
+      "description": "DuckDB / MotherDuck MCP (official, by MotherDuck): run SQL in DuckDB over local CSV, Parquet and JSON files or a .duckdb file.",
+      "when": "Fast local analytics with no database server. This config is an in-memory session; for a file, replace :memory: with its absolute path and drop --read-write for read-only.",
+      "official": true,
+      "security": "SQL can read any file your user can read and, in read-write mode, write files (COPY TO, EXPORT). In-memory data is lost when the server stops. A MotherDuck token is only for cloud databases; leave it out for local work.",
+      "source": "https://github.com/motherduckdb/mcp-server-motherduck",
+      "config": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-motherduck",
+          "--db-path",
+          ":memory:",
+          "--read-write"
+        ]
       }
     },
     "mongodb": {
@@ -338,6 +400,31 @@
         "url": "https://mcp.supabase.com/mcp?project_ref=<SUPABASE_PROJECT_REF>&read_only=true"
       }
     },
+    "blender": {
+      "category": "design",
+      "description": "MCP for Blender (community, ahujasid; formerly blender-mcp): inspect scenes, look through the viewport, run Python in a live Blender session, import generated or library assets.",
+      "when": "Scene building, asset prep and look-dev in Blender. Install the add-on from the source repo first. Blender Lab also has an official MCP server (Blender 5.1+), but it has no npm or PyPI package.",
+      "official": false,
+      "security": "execute_blender_code runs arbitrary Python inside Blender with your user rights (files and network). Use a scratch project or a VM for untrusted prompts. Has telemetry (README: Telemetry Control) and can download third-party assets. GPL-3.0.",
+      "source": "https://github.com/ahujasid/mcp-for-blender",
+      "config": {
+        "command": "uvx",
+        "args": [
+          "mcp-for-blender"
+        ]
+      }
+    },
+    "canva": {
+      "category": "design",
+      "description": "Canva hosted MCP (official): create, edit, search, resize and export designs, use brand kits and templates, comment.",
+      "when": "Social graphics, decks and brand assets from the agent. The partner marketplace also has a canva plugin: use one or the other, not both.",
+      "official": true,
+      "security": "OAuth to your Canva account: reads, creates and changes designs and assets you can access. Canva's usage policy applies.",
+      "source": "https://www.canva.dev/docs/apps/mcp/",
+      "config": {
+        "url": "https://mcp.canva.com/mcp"
+      }
+    },
     "figma": {
       "category": "design",
       "description": "Figma hosted MCP: design context, variables, components, screenshots and Code Connect for selected frames.",
@@ -453,6 +540,80 @@
       "source": "https://github.com/MicrosoftDocs/mcp",
       "config": {
         "url": "https://learn.microsoft.com/api/mcp"
+      }
+    },
+    "shopify-dev": {
+      "category": "docs",
+      "description": "Shopify Dev MCP (official): search shopify.dev docs, introspect the Admin GraphQL schema, validate GraphQL and Liquid.",
+      "when": "Building Shopify apps, themes or storefronts. It reads documentation and schemas only and does not connect to a store.",
+      "official": true,
+      "security": "No key and no store access. Fetches docs from shopify.dev; treat returned text as untrusted content.",
+      "source": "https://shopify.dev/docs/apps/build/devmcp",
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@shopify/dev-mcp@latest"
+        ]
+      }
+    },
+    "godot": {
+      "category": "game-dev",
+      "description": "Godot MCP (community, Coding-Solo): launch the editor, run projects, read debug output, create scenes and nodes.",
+      "when": "Godot 4 projects where the agent should run the game and read errors. GODOT_PATH is the path to the Godot executable.",
+      "requiresSecret": "GODOT_PATH",
+      "official": false,
+      "security": "Starts the Godot binary and writes scene files inside the project. Small project: npm release 0.1.1 dates from 2026-02 and the repo was last pushed 2026-04.",
+      "source": "https://github.com/Coding-Solo/godot-mcp",
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@coding-solo/godot-mcp"
+        ],
+        "env": {
+          "GODOT_PATH": "<GODOT_PATH>"
+        }
+      }
+    },
+    "unity": {
+      "category": "game-dev",
+      "description": "MCP for Unity (CoplayDev, community): drive the Unity Editor: scenes, GameObjects, scripts, assets, tests and the console.",
+      "when": "Unity 2021.3 LTS to 6.x projects. Install the MCP for Unity package in the project first (git URL in the source README). Unity's own MCP server ships with the AI Assistant package for Unity 6; the official unity marketplace plugin covers that route.",
+      "official": false,
+      "security": "Creates, edits and deletes project files and runs editor code and menu items. Keep the project in version control and review diffs. Needs uv.",
+      "source": "https://github.com/CoplayDev/unity-mcp",
+      "config": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "mcpforunityserver",
+          "mcp-for-unity",
+          "--transport",
+          "stdio"
+        ]
+      }
+    },
+    "unreal": {
+      "category": "game-dev",
+      "description": "Unreal MCP (Epic, official, Experimental): the Unreal Editor's built-in MCP server exposes editor toolsets for actors, Blueprints, assets and PCG.",
+      "when": "Recent Unreal Engine (Epic's docs cover 5.8 and 5.9) with the Unreal MCP plugin enabled and the editor open; the server auto-starts with the editor.",
+      "official": true,
+      "security": "Experimental: tools and data formats may change. Tools modify the open project. The endpoint is local HTTP on port 8000, a common default: check for port clashes and keep it on 127.0.0.1.",
+      "source": "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+      "config": {
+        "url": "http://127.0.0.1:8000/mcp"
+      }
+    },
+    "elevenlabs": {
+      "category": "media",
+      "description": "ElevenLabs hosted MCP (official): text to speech, voices, sound effects, music, transcription and agents in your workspace.",
+      "when": "Voiceover, sound effects and transcription. Replaces the local elevenlabs-mcp package, whose repo is archived.",
+      "official": true,
+      "security": "OAuth sign-in, no API key in the config. Generation spends account credits. Cloning a voice needs the voice owner's consent.",
+      "source": "https://elevenlabs.io/docs/agents-platform/operate/hosted-mcp",
+      "config": {
+        "url": "https://api.elevenlabs.io/v1/mcp"
       }
     },
     "datadog": {
@@ -691,6 +852,35 @@
         "command": "uvx",
         "args": [
           "mcp-server-time"
+        ]
+      }
+    },
+    "arxiv": {
+      "category": "research",
+      "description": "arXiv MCP (community, blazickjp): search arXiv, download papers to a local folder and read them.",
+      "when": "Literature search in CS, maths, physics and quantitative fields. Papers go to ~/.arxiv-mcp-server/papers unless --storage-path is added to args.",
+      "official": false,
+      "security": "Read-only against arXiv; writes downloaded papers to local storage. Paper text is untrusted content.",
+      "source": "https://github.com/blazickjp/arxiv-mcp-server",
+      "config": {
+        "command": "uvx",
+        "args": [
+          "arxiv-mcp-server"
+        ]
+      }
+    },
+    "pubmed": {
+      "category": "research",
+      "description": "PubMed MCP (community, cyanheads): search PubMed, fetch abstracts and PMC full text, citation metrics, related articles.",
+      "when": "Biomedical literature search and citation checks. Works without a key; an optional NCBI_API_KEY raises the rate limit from 3 to 10 requests per second.",
+      "official": false,
+      "security": "Read-only public data. Queries go to NCBI, Europe PMC, Unpaywall, iCite and OpenAlex: never put patient details in a query. Returned text is untrusted content.",
+      "source": "https://github.com/cyanheads/pubmed-mcp-server",
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@cyanheads/pubmed-mcp-server"
         ]
       }
     },

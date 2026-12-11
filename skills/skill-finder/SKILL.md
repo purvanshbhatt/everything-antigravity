@@ -66,6 +66,7 @@ Turns a goal stated in plain words into the one to three EAG skills that fit it 
 | [eag-media-design](../eag-media-design/SKILL.md) | Images, video, audio, slides, brand identity, UI and UX design |
 | [eag-writing-research](../eag-writing-research/SKILL.md) | Articles, op-eds, press releases, editing, translation, research, student help (notes, exams, image and code conversion), teacher tools (lessons, quizzes, grading) |
 | [eag-social-media](../eag-social-media/SKILL.md) | Social content: calendars, post formatting, short video scripts, Instagram, TikTok, LinkedIn, X and Threads, voiceover, captions, analytics |
+| [eag-startups-smb](../eag-startups-smb/SKILL.md) | Venture capital, startup fundraising and runway, small business bookkeeping, invoicing, cash flow, local marketing |
 | [eag-business](../eag-business/SKILL.md) | Product, roadmaps, analytics, marketing, sales, pricing, finance, hiring |
 | [eag-dev-tooling](../eag-dev-tooling/SKILL.md) | Git, docs, dev environments, CLIs, SDKs, editor and browser extensions |
 | [eag-industry](../eag-industry/SKILL.md) | Specialist domains: medicine, law, healthcare data, fintech, IoT, embedded, robotics, GIS, science |

@@ -1,7 +1,7 @@
 {
   "name": "everything-antigravity",
-  "version": "2.3.0",
-  "description": "The one-stop performance pack for Google Antigravity and Gemini CLI: 443 skills (69 slash-command workflows), 53 subagents, 53 vetted MCP servers, glob-scoped rules, and verified hooks for guarding, memory, continuous learning and verify-before-done.",
+  "version": "2.4.0",
+  "description": "The one-stop performance pack for Google Antigravity and Gemini CLI: 473 skills (70 slash-command workflows), 53 subagents, 66 vetted MCP servers, glob-scoped rules, and verified hooks for guarding, memory, continuous learning and verify-before-done.",
   "main": "index.js",
   "bin": {
     "eag": "bin/eag.js",

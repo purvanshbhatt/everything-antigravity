@@ -384,7 +384,7 @@
   "Product, growth and business": {
     "slug": "eag-business",
     "description": "Index of {n} product and business playbooks: PRDs, roadmaps, OKRs, analytics, A/B tests, marketing, SEO, sales, pricing, finance, hiring. Read it for non-code work.",
-    "covers": "PRDs, discovery, roadmaps, OKRs, analytics, A/B tests, marketing, sales, pricing, finance, fundraising, hiring, operations, AI search visibility",
+    "covers": "PRDs, discovery, roadmaps, OKRs, analytics, A/B tests, marketing, sales, pricing, finance, fundraising, hiring, operations, AI search visibility, brand guidelines, messaging and naming",
     "skills": [
       "product-requirements",
       "product-discovery",
@@ -419,7 +419,10 @@
       "people-operations",
       "agile-project-management",
       "meeting-facilitation",
-      "ai-search-visibility"
+      "ai-search-visibility",
+      "brand-guidelines",
+      "brand-messaging",
+      "brand-naming"
     ]
   },
   "Writing, research and education": {
@@ -483,6 +486,39 @@
       "video-captions-and-clipping",
       "community-management",
       "social-analytics-reporting"
+    ]
+  },
+  "Startups, venture and small business": {
+    "slug": "eag-startups-smb",
+    "description": "Index of {n} venture, startup and small business playbooks: deal memos, diligence, valuation, cap tables, fundraising, runway, bookkeeping, invoicing, cash flow, local SEO. Read it for investor, founder or owner work.",
+    "covers": "venture capital (screening, memos, diligence, valuation, cap tables, term sheets, portfolio), startups (fundraising, data room, validation, go-to-market, runway, equity, incorporation, board meetings), small business (bookkeeping, invoicing, cash flow, local SEO, reviews, SOPs, marketing, inventory, compliance calendar, quotes)",
+    "skills": [
+      "vc-deal-screening",
+      "investment-memo",
+      "startup-due-diligence",
+      "startup-valuation",
+      "cap-table-modeling",
+      "term-sheet-review",
+      "portfolio-monitoring",
+      "fundraising-process",
+      "startup-data-room",
+      "startup-idea-validation",
+      "go-to-market-plan",
+      "runway-and-burn-planning",
+      "accelerator-applications",
+      "founder-equity-and-vesting",
+      "startup-incorporation-checklist",
+      "board-meetings",
+      "small-business-bookkeeping",
+      "invoicing-and-collections",
+      "cash-flow-forecasting",
+      "local-seo",
+      "reviews-and-reputation",
+      "standard-operating-procedures",
+      "small-business-marketing",
+      "inventory-and-ordering",
+      "business-compliance-calendar",
+      "quotes-and-proposals"
     ]
   },
   "_workflows": {

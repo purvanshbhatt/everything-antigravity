@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Skills, agents, rules and hooks for Google Antigravity and Gemini CLI, installed with one command.</b><br>
-  443 skills · 69 slash-command workflows · 53 specialist subagents · 30 scoped rules · 53 vetted MCP servers · guard, memory, learning and verify hooks
+  473 skills · 70 slash-command workflows · 53 specialist subagents · 30 scoped rules · 66 vetted MCP servers · 17 field toolkits · guard, memory, learning and verify hooks
 </p>
 
 <p align="center">
@@ -94,8 +94,8 @@ Antigravity gives all installed plugins one shared **20,000-token budget** for m
 
 EAG is built around that limit:
 
-- **430 of its 443 skills are slash-only.** They cost nothing until used. Type `/` and the name, for example `/kubernetes-gke`.
-- **17 small `eag-*` index skills** stay visible, one per category plus one for workflows. When a task matches, the agent opens the index and reads the right playbook from disk.
+- **461 of its 473 skills are slash-only.** They cost nothing until used. Type `/` and the name, for example `/kubernetes-gke`.
+- **18 small `eag-*` index skills** stay visible, one per category plus one for workflows. When a task matches, the agent opens the index and reads the right playbook from disk.
 - **About a dozen core skills and all 53 subagents** have short descriptions that survive the cut.
 - **The whole footprint is about 4.9k tokens.** The validator fails the build if EAG goes over 6k, and CI regenerates the indexes on every push.
 
@@ -106,6 +106,39 @@ eag budget
 ```
 
 Not sure which skill you need? Run `/skill-finder` and describe the job.
+
+## Toolkits: set up for your field
+
+A toolkit is a short checklist for one kind of work: the skills to start with, up to three core MCP servers, the Marketplace plugins worth a look, and the apps those servers drive.
+
+```bash
+eag toolkit list
+eag toolkit plan game-dev
+```
+
+`plan` prints your live budget first and then the checklist. It adds nothing. Each server is added separately with `eag mcp add <name>`, after you have seen its preview, because every server costs part of the shared budget. Inside Antigravity, `/toolkit-setup` walks through the same plan one item at a time.
+
+| Toolkit | Field | MCP servers it suggests |
+| :--- | :--- | :--- |
+| `game-dev` | Game development | `context7`, `godot`, `unity`, `unreal`, `blender` |
+| `web-frontend` | Web frontend | `chrome-devtools`, `context7`, `shadcn`, `figma`, `playwright`, `next-devtools` |
+| `backend-apis` | Backend and APIs | `context7`, `postgres`, `redis`, `github`, `sentry`, `docker` |
+| `mobile` | Mobile apps | `context7`, `firebase`, `sentry`, `figma` |
+| `data-science` | Data science and ML | `duckdb`, `jupyter`, `huggingface`, `bigquery`, `postgres`, `arxiv` |
+| `cloud-devops` | Cloud and DevOps | `docker`, `kubernetes`, `terraform`, `gcloud`, `aws`, `grafana` |
+| `security` | Security (defensive) | `semgrep`, `snyk`, `github` |
+| `design-branding` | Design and branding | `figma`, `canva` |
+| `video-social` | Video and social content | `elevenlabs`, `canva` |
+| `marketing-growth` | Marketing and growth | `exa`, `hubspot`, `posthog`, `canva` |
+| `startup-founder` | Startup founder | `context7`, `stripe`, `supabase`, `vercel`, `posthog`, `linear` |
+| `venture-capital` | Venture capital | `exa`, `fetch`, `notion`, `deepwiki` |
+| `small-business` | Small business | `stripe`, `hubspot`, `shopify-dev`, `canva`, `notion` |
+| `education` | Education and teaching | `fetch`, `notion`, `arxiv` |
+| `research-writing` | Research and writing | `arxiv`, `fetch`, `pubmed`, `exa`, `notion` |
+| `legal` | Legal work | none (skills only) |
+| `medicine` | Medicine and clinical work | none (skills only) |
+
+The law and medicine toolkits list no servers on purpose, so client and patient data stays on your machine.
 
 ## Workflows (slash commands)
 
@@ -128,7 +161,7 @@ Not sure which skill you need? Run `/skill-finder` and describe the job.
 | `/throwaway-prototype` | `/cross-model-review` | | `/yagni-minimalism` | |
 | `/context-driven-tracks` | `/review-feedback-response` | | `/socratic-tutor` | |
 | `/fresh-context-loop` | `/ci-failure-triage` | | `/docs-to-skill` | |
-| `/git-worktrees` | `/editorial-council` | `/go-no-go-council` | | `/debate-council` |
+| `/git-worktrees` | `/editorial-council` | `/go-no-go-council` | `/toolkit-setup` | `/debate-council` |
 
 Names avoid Antigravity's built-ins (`/plan`, `/learn`, `/boost` and the rest), so nothing gets shadowed. Every workflow ends with explicit **Check:** steps and a verification checklist.
 
@@ -157,9 +190,9 @@ Start a whole session as the orchestrator with `agy --agent chief-of-staff`.
 
 ## Knowledge skills
 
-There are 374 knowledge skills in 16 categories. They are slash-only, so they cost no context until used, and the agent finds them through the index skill named in the table. The full list with descriptions is in [docs/CATALOG.md](docs/CATALOG.md).
+There are 403 knowledge skills in 17 categories. They are slash-only, so they cost no context until used, and the agent finds them through the index skill named in the table. The full list with descriptions is in [docs/CATALOG.md](docs/CATALOG.md).
 
-Skills for medicine, law and offensive security are support tools for qualified people. They do not give medical or legal advice, and the red-team skills require written authorization before any active step.
+Skills for medicine, law, finance and offensive security are support tools for qualified people. They do not give medical, legal, tax or investment advice, and the red-team skills require written authorization before any active step.
 
 | Category | Index | Skills | Covers |
 | :--- | :--- | ---: | :--- |
@@ -176,9 +209,10 @@ Skills for medicine, law and offensive security are support tools for qualified 
 | Games | `eag-games` | 15 | game architecture, Godot, Unity, Unreal, Phaser, Three.js, shaders, procedural generation, game AI, multiplayer, level design, publishing |
 | Media, design and creative | `eag-media-design` | 15 | image generation and processing, SVG, Blender, Remotion, ffmpeg, video, YouTube, podcasts, audio, slides, visual identity, UI/UX, UX research, generative art |
 | Developer workflow and tooling | `eag-dev-tooling` | 18 | git, docs, open source, dev environments, CLIs, SDKs, IDE and browser extensions, Apps Script, spreadsheets, current-docs lookup, file-backed planning, PDFs, Word documents, diagrams as code, interactive CLIs |
-| Product, growth and business | `eag-business` | 34 | PRDs, discovery, roadmaps, OKRs, analytics, A/B tests, marketing, sales, pricing, finance, fundraising, hiring, operations, AI search visibility |
+| Product, growth and business | `eag-business` | 37 | PRDs, discovery, roadmaps, OKRs, analytics, A/B tests, marketing, sales, pricing, finance, fundraising, hiring, operations, AI search visibility, brand guidelines, messaging and naming |
 | Writing, research and education | `eag-writing-research` | 37 | technical blogging, editing, translation, data storytelling, literature reviews, courses, talks, grants, newsletters, de-slopping AI prose, internal comms, articles, op-eds, case studies, whitepapers, press releases, fact-checking, students (image and code conversion, study guides, exams, essays, math), teachers (lessons, assessments, rubrics, worksheets, autograders) |
 | Social media and content | `eag-social-media` | 12 | strategy, content calendars, per-platform formatting, short-form video scripts, Instagram, TikTok, LinkedIn, X and Threads, voiceover and audio, captions and clipping, community management, analytics reports |
+| Startups, venture and small business | `eag-startups-smb` | 26 | venture capital (screening, memos, diligence, valuation, cap tables, term sheets, portfolio), startups (fundraising, data room, validation, go-to-market, runway, equity, incorporation, board meetings), small business (bookkeeping, invoicing, cash flow, local SEO, reviews, SOPs, marketing, inventory, compliance calendar, quotes) |
 
 ## Rules that cost almost nothing
 
@@ -237,7 +271,9 @@ eag sessions list | latest | save
 eag instincts list | add | reinforce | weaken | remove | promote | prune | export | import
 eag shield --cmd "<command>" | --text "<s>" | --file <path>     # exit 1 on findings; use in CI or pre-commit
 eag compact --file build.log                                   # strip ANSI, collapse repeated lines
-eag mcp list | show <name> | add <name> --yes                  # 53 vetted MCP servers, with a backup of your config
+eag mcp list | show <name> | add <name> --yes                  # 66 vetted MCP servers, with a backup of your config
+eag mcp remove <name> --yes                                     # undo, with a backup
+eag toolkit list | plan <field>                                 # per-field checklist; adds nothing by itself
 ```
 
 ## Gemini CLI (beta)
@@ -252,7 +288,7 @@ Alternatively, run `eag install --target gemini`.
 
 Gemini CLI gets the following:
 
-- **All 443 skills.**
+- **All 473 skills.**
 - **The core rules**, as the extension context file.
 - **The same hooks:** `BeforeTool` guard, `AfterTool` tracker, `SessionStart` memory, and the `AfterAgent` verify gate.
 
@@ -267,7 +303,7 @@ There are two differences:
 | :--- | :--- |
 | **A real plugin** | Ships as a native Antigravity plugin with a logo, suggested prompts, agents, rules and hooks. `agy plugin validate --strict` reports zero findings. |
 | **A verified hook contract** | Every hook behaviour was tested against a live `agy` agent. Two results shaped the design: printing `{}` from a pre-tool hook denies the tool, and a crashed hook fails the call. |
-| **Context you only pay for when used** | 29 of the 30 rules are glob-scoped or model-decided. 430 of 443 skills are slash-only and reached through 17 small index skills, so EAG uses about 4.9k of the shared 20k-token budget. The always-on core is about 1.1k tokens. |
+| **Context you only pay for when used** | 29 of the 30 rules are glob-scoped or model-decided. 461 of 473 skills are slash-only and reached through 18 small index skills, so EAG uses about 4.9k of the shared 20k-token budget. The always-on core is about 1.1k tokens. |
 | **Gemini depth** | Dedicated skills cover the Google Gen AI SDK (including the Interactions API), ADK, the MCP v2 SDKs, model tiers and Antigravity customization. A `gemini-ai-engineer` agent builds on them. |
 | **An installer you can trust** | It has a dry run, v1 migration, backups, ownership checks, `doctor`, and an uninstall that removes exactly what it installed. |
 

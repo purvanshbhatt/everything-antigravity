@@ -47,6 +47,40 @@ test('findHub picks a live language server and never a dead one', () => {
   assert.equal(hub.pid, process.pid);
 });
 
+test('readBudget skips a stale daemon file whose port is closed', async () => {
+  const http = require('node:http');
+  const { readBudget } = require('../../scripts/lib/budget');
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(req.url.endsWith('GetTokenBase') ? { customizationBudget: 20000, remainingBudget: 19000, customizationTokenBase: { groups: [group('Skills', [['a', 1000]])] } } : { plugins: [] }));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const closed = http.createServer();
+  await new Promise((resolve) => closed.listen(0, '127.0.0.1', resolve));
+  const deadPort = closed.address().port;
+  await new Promise((resolve) => closed.close(resolve));
+
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'eag-hub-'));
+  const dir = path.join(home, '.gemini', 'antigravity', 'daemon');
+  fs.mkdirSync(dir, { recursive: true });
+  const write = (port, mtime) => {
+    const file = path.join(dir, `hub_${port}.json`);
+    fs.writeFileSync(file, JSON.stringify({ pid: process.pid, httpPort: port, csrfToken: 'not-a-real-token' }));
+    fs.utimesSync(file, mtime, mtime);
+  };
+  write(server.address().port, new Date(Date.now() - 60000));
+  write(deadPort, new Date()); // newest file, but nothing listens there
+  try {
+    const b = await readBudget(home, {});
+    assert.equal(b.used, 1000);
+    assert.equal(b.hub.port, server.address().port);
+    fs.rmSync(path.join(dir, `hub_${server.address().port}.json`));
+    await assert.rejects(readBudget(home, {}), /No running Antigravity language server/);
+  } finally {
+    server.close();
+  }
+});
+
 test('findHub prefers an explicit address and token from the environment', () => {
   const hub = findHub(os.tmpdir(), { ANTIGRAVITY_LS_ADDRESS: '127.0.0.1:5999', ANTIGRAVITY_CSRF_TOKEN: 'x' });
   assert.equal(hub.httpPort, 5999);

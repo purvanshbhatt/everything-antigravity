@@ -32,16 +32,21 @@ function alive(pid) {
  * @returns {{host: string, httpPort: number, csrfToken: string, pid: number|null, source: string}|null}
  */
 function findHub(home, env = process.env) {
+  return findHubs(home, env)[0] || null;
+}
+
+/** Every candidate language server, newest daemon file first. A reused pid can make a stale file look alive. */
+function findHubs(home, env = process.env) {
   if (env.ANTIGRAVITY_LS_ADDRESS && env.ANTIGRAVITY_CSRF_TOKEN) {
     const [host, port] = String(env.ANTIGRAVITY_LS_ADDRESS).replace(/^https?:\/\//, '').split(':');
-    return { host: host === 'localhost' ? '127.0.0.1' : host, httpPort: Number(port), csrfToken: env.ANTIGRAVITY_CSRF_TOKEN, pid: null, source: 'environment' };
+    return [{ host: host === 'localhost' ? '127.0.0.1' : host, httpPort: Number(port), csrfToken: env.ANTIGRAVITY_CSRF_TOKEN, pid: null, source: 'environment' }];
   }
   const dir = path.join(home, '.gemini', 'antigravity', 'daemon');
   let files = [];
   try {
     files = fs.readdirSync(dir).filter((f) => /^hub_\d+\.json$/.test(f)).map((f) => path.join(dir, f));
   } catch {
-    return null;
+    return [];
   }
   const hubs = [];
   for (const file of files) {
@@ -53,8 +58,7 @@ function findHub(home, env = process.env) {
     }
   }
   hubs.sort((a, b) => b.mtime - a.mtime);
-  const h = hubs[0];
-  return h ? { host: '127.0.0.1', httpPort: h.httpPort, csrfToken: h.csrfToken, pid: h.pid, source: h.file } : null;
+  return hubs.map((h) => ({ host: '127.0.0.1', httpPort: h.httpPort, csrfToken: h.csrfToken, pid: h.pid, source: h.file }));
 }
 
 /** POST a Connect JSON request to the local language server. */
@@ -137,9 +141,19 @@ function summarize(tb, owners = {}) {
 
 /** Fetches and summarizes the live budget. Throws when no Antigravity language server is running. */
 async function readBudget(home, env = process.env) {
-  const hub = findHub(home, env);
+  let hub = null;
+  let tb = null;
+  for (const candidate of findHubs(home, env)) {
+    try {
+      tb = await rpc(candidate, 'GetTokenBase', {});
+      hub = candidate;
+      break;
+    } catch (err) {
+      // A closed port means that daemon file is stale; anything else is a real failure.
+      if (err.code !== 'ECONNREFUSED') throw err;
+    }
+  }
   if (!hub) throw new Error('No running Antigravity language server found. Open Antigravity and try again.');
-  const tb = await rpc(hub, 'GetTokenBase', {});
   let owners = {};
   try {
     owners = skillOwners(await rpc(hub, 'GetAllPlugins', {}, 30000));
