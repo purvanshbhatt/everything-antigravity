@@ -64,8 +64,8 @@ jobs:
           OUT="$(npm publish --access public --provenance 2>&1)"
           RC=$?
           echo "$OUT"
-          if [ $RC -ne 0 ] && echo "$OUT" | grep -qi "cannot publish over the previously published versions"; then
-            echo "Version was already published by a concurrent run; treating as success."
+          if [ $RC -ne 0 ] && echo "$OUT" | grep -Eqi "cannot publish over (the )?previously (published|staged) version"; then
+            echo "Version was already published or staged by a concurrent run; treating as success."
             exit 0
           fi
           exit $RC
