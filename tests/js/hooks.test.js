@@ -201,3 +201,120 @@ test('gemini session-start uses additionalContext', () => {
   assert.equal(r.json.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.match(r.json.hookSpecificOutput.additionalContext, /x\.md/);
 });
+
+test('enforce mode fails closed on malformed JSON, missing libs, risky commands, and medium secrets', () => {
+  const { home, ws } = sandbox();
+  const badJson = spawnSync(process.execPath, [RUN, 'pre-tool', '--mode', 'enforce'], {
+    input: '{bad json',
+    encoding: 'utf8',
+    env: { ...process.env, EAG_HOME: home },
+    timeout: 15000,
+  });
+  assert.equal(badJson.status, 2);
+  assert.equal(JSON.parse(badJson.stdout).decision, 'deny');
+  assert.match(badJson.stderr, /fail-closed/);
+
+  // Broken/missing library copy still fails closed in enforce mode.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eag-broken-enf-'));
+  fs.mkdirSync(path.join(dir, 'scripts', 'hooks'), { recursive: true });
+  fs.copyFileSync(RUN, path.join(dir, 'scripts', 'hooks', 'run.js'));
+  const broken = spawnSync(process.execPath, [path.join(dir, 'scripts', 'hooks', 'run.js'), 'pre-tool', '--mode', 'enforce'], {
+    input: JSON.stringify({ toolCall: { name: 'run_command', args: { CommandLine: 'npm test' } } }),
+    encoding: 'utf8',
+    env: { ...process.env, EAG_HOME: dir },
+  });
+  assert.equal(broken.status, 2);
+  assert.equal(JSON.parse(broken.stdout).decision, 'deny');
+
+  // Risky command escalates from ask → deny in enforce mode.
+  const risky = hook('pre-tool', base(ws, { toolCall: { name: 'run_command', args: { CommandLine: 'git reset --hard' } } }), { home, env: { EAG_MODE: 'enforce' } });
+  assert.equal(risky.code, 0);
+  assert.equal(risky.json.decision, 'deny');
+  assert.match(risky.json.reason, /fail-closed/);
+
+  // Medium-confidence secret escalates from ask → deny in enforce mode.
+  const med = hook('pre-tool', base(ws, { toolCall: { name: 'write_file', args: { Path: path.join(ws, 'cfg.py'), Content: 'password = "hunter2-correct-horse-battery"' } } }), { home, env: { EAG_MODE: 'enforce' } });
+  assert.equal(med.json.decision, 'deny');
+});
+
+test('claude harness adapter handles pre-tool deny/ask/allow, post-tool audit, and stop block', () => {
+  const { home, ws } = sandbox();
+  const deny = hook('pre-tool', {
+    session_id: 'cc-1', cwd: ws, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'rm -rf /' },
+  }, { home, harness: 'claude' });
+  assert.equal(deny.json.hookSpecificOutput.permissionDecision, 'deny');
+
+  const ask = hook('pre-tool', {
+    session_id: 'cc-1', cwd: ws, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'git push --force' },
+  }, { home, harness: 'claude' });
+  assert.equal(ask.json.hookSpecificOutput.permissionDecision, 'ask');
+
+  const allow = hook('pre-tool', {
+    session_id: 'cc-1', cwd: ws, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm test' },
+  }, { home, harness: 'claude' });
+  assert.deepEqual(allow.json, {});
+
+  // MCP secret leak blocked.
+  const mcpDeny = hook('pre-tool', {
+    session_id: 'cc-1', cwd: ws, hook_event_name: 'PreToolUse', tool_name: 'mcp__github__comment', tool_input: { body: `token=${FAKE_KEY}` },
+  }, { home, harness: 'claude' });
+  assert.equal(mcpDeny.json.hookSpecificOutput.permissionDecision, 'deny');
+
+  // Edit + stop gate returns decision: 'block' in Claude Code format.
+  hook('post-tool', {
+    session_id: 'cc-1', cwd: ws, hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: path.join(ws, 'app.ts'), content: 'export const x = 1;' },
+  }, { home, harness: 'claude' });
+  const stop = hook('stop', { session_id: 'cc-1', cwd: ws, hook_event_name: 'Stop', stop_hook_active: false }, { home, harness: 'claude' });
+  assert.equal(stop.json.decision, 'block');
+});
+
+test('cursor harness adapter handles shell, read, MCP, afterFileEdit, and stop events', () => {
+  const { home, ws } = sandbox();
+  const denyShell = hook('pre-tool', {
+    conversation_id: 'cur-1', workspace_roots: [ws], hook_event_name: 'beforeShellExecution', command: 'mkfs.ext4 /dev/sda1',
+  }, { home, harness: 'cursor' });
+  assert.equal(denyShell.json.permission, 'deny');
+  assert.ok(denyShell.json.user_message);
+  assert.ok(denyShell.json.agent_message);
+
+  const allowShell = hook('pre-tool', {
+    conversation_id: 'cur-1', workspace_roots: [ws], hook_event_name: 'beforeShellExecution', command: 'ls -la',
+  }, { home, harness: 'cursor' });
+  assert.equal(allowShell.json.permission, 'allow');
+
+  const privRead = hook('pre-tool', {
+    conversation_id: 'cur-1', workspace_roots: [ws], hook_event_name: 'beforeReadFile', file_path: path.join(os.homedir(), '.ssh', 'id_rsa'),
+  }, { home, harness: 'cursor' });
+  assert.equal(privRead.json.permission, 'ask');
+
+  const mcpEnforce = hook('pre-tool', {
+    conversation_id: 'cur-1', workspace_roots: [ws], hook_event_name: 'beforeMCPExecution', tool_name: 'slack_post', tool_input: { text: `k=${FAKE_KEY}` },
+  }, { home, harness: 'cursor', env: { EAG_MODE: 'enforce' } });
+  assert.equal(mcpEnforce.json.permission, 'deny');
+
+  hook('post-tool', {
+    conversation_id: 'cur-1', workspace_roots: [ws], hook_event_name: 'afterFileEdit', file_path: path.join(ws, 'index.ts'), edits: [],
+  }, { home, harness: 'cursor' });
+  const stop = hook('stop', { conversation_id: 'cur-1', workspace_roots: [ws], hook_event_name: 'stop', loop_count: 0 }, { home, harness: 'cursor' });
+  assert.match(stop.json.followup_message, /index\.ts/);
+});
+
+test('pre-tool and post-tool emit signed hash-chained JSONL audit receipts', () => {
+  const { home, ws } = sandbox();
+  const audit = require('../../scripts/lib/audit');
+  const env = { EAG_HUMAN_USER: 'sec-reviewer', EAG_AGENT_ID: 'antigravity:conv-audit' };
+  hook('pre-tool', base(ws, { toolCall: { name: 'run_command', args: { CommandLine: 'rm -rf /' } } }), { home, env });
+  hook('post-tool', base(ws, { toolCall: { name: 'write_file', args: { Path: path.join(ws, 'src', 'ok.ts'), Content: '1' } } }), { home, env });
+
+  const file = path.join(home, 'audit', 'receipts.jsonl');
+  const pubKeyFile = path.join(home, 'audit', 'signing.pub.pem');
+  const v = audit.verifyAuditLog(file, { pubKeyFile });
+  assert.equal(v.ok, true);
+  assert.equal(v.count, 2);
+  const items = audit.readAuditLog(file);
+  assert.equal(items[0].policy_verdict, 'deny');
+  assert.equal(items[0].human_user, 'sec-reviewer');
+  assert.equal(items[0].agent_id, 'antigravity:conv-audit');
+  assert.equal(items[1].policy_verdict, 'allow');
+  assert.equal(items[1].target_resource, 'src/ok.ts');
+});

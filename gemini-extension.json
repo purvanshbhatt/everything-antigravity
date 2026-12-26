@@ -1,6 +1,6 @@
 {
   "name": "everything-antigravity",
-  "version": "2.4.0",
-  "description": "Skills, workflows, rules and guard hooks for Gemini CLI from the Everything Antigravity pack.",
+  "version": "2.4.1",
+  "description": "Agent security & containment engine (guard hooks, secret scanning, fail-closed enforce mode, signed audit receipts) plus skills and rules for Gemini CLI.",
   "contextFileName": "rules/AGENTS.md"
 }

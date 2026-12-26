@@ -5,8 +5,8 @@
 <h1 align="center">Everything Antigravity</h1>
 
 <p align="center">
-  <b>Skills, agents, rules and hooks for Google Antigravity and Gemini CLI, installed with one command.</b><br>
-  473 skills · 70 slash-command workflows · 53 specialist subagents · 30 scoped rules · 66 vetted MCP servers · 17 field toolkits · guard, memory, learning and verify hooks
+  <b>Agent Security &amp; Containment Engine for Google Antigravity, Gemini CLI, Claude Code, and Cursor.</b><br>
+  Fail-closed <code>PreToolUse</code> guards · <code>cordon</code> MCP &amp; July 2027 DCR deprecation scanner · Ed25519 hash-chained human-agent-tool audit logs · CI-ready <code>eag shield</code>
 </p>
 
 <p align="center">
@@ -17,327 +17,225 @@
 
 ---
 
-Antigravity gives you a capable agent. Everything Antigravity (EAG) changes how it works:
+AI coding agents execute shell commands, edit source files, read credentials, and invoke remote MCP servers. **Everything Antigravity (`eag`)** puts deterministic, zero-dependency containment in front of every tool call and writes a cryptographic receipt after every decision — across **Antigravity, Gemini CLI, Claude Code, and Cursor**.
 
-- It plans before coding and writes the failing test first.
-- It runs the real checks before it says "done".
-- It refuses catastrophic commands and asks before risky ones.
-- It won't hard-code your API keys into source files.
-- It remembers where you left off, and it learns from your corrections.
+> Looking for the dedicated security API without skills? Import `require('everything-antigravity/security')` or read **[docs/SECURITY-CORE.md](docs/SECURITY-CORE.md)**.
 
-EAG is built natively for Antigravity's plugin system. Every file format, hook contract and tool name in it was checked against Antigravity's own loader (`agy plugin validate`) and against a live `agy` agent.
+## Core Security & Containment Capabilities
 
-## Quickstart
+| Layer | What it does | Command / Entry point |
+| :--- | :--- | :--- |
+| **PreToolUse Guard (`AgentShield`)** | Blocks catastrophic commands (`rm -rf /`, `mkfs`, fork bombs), prompts/blocks risky commands (`git push --force`, `curl \| sh`, `terraform destroy`, destructive SQL), prevents private-key reads, and blocks hardcoded credentials in file writes & MCP calls. | `eag shield --cmd\|--text\|--file [--mode enforce]` |
+| **Fail-Closed Policy Mode** | Opt into strict `--mode enforce` (`EAG_MODE=enforce` or `eag mode set enforce`): malformed JSON or hook errors **deny + exit 2**, risky/`ask` actions escalate to `deny`, Cursor `failClosed: true` is enabled, and audit logging is mandatory. | `eag mode set enforce` |
+| **Cordon MCP & DCR Scanner** | Static scanner for `.mcp.json`, `mcp_config.json`, `claude_desktop_config.json`, and `catalog.json`: flags hardcoded secrets, plaintext HTTP, unpinned `@latest` packages, shell wrappers, broad `/` or `.ssh` mounts, legacy HTTP+SSE, and the **MCP 2026-07-28 Dynamic Client Registration (DCR) deprecation** (earliest removal **July 28, 2027** → migrate to CIMD). | `eag cordon scan [path] [--fail-on high]` |
+| **Signed Human-Agent-Tool Audit Log** | Upgrades `PostToolUse` (and `PreToolUse` blocks/prompts) into an **Ed25519-signed** (or HMAC-SHA256 via `EAG_AUDIT_KEY`), SHA-256 hash-chained JSONL ledger binding `(human_user, agent_id, tool_name, target_resource, policy_verdict, timestamp)`. Secrets are redacted before hashing. | `eag audit status \| verify \| tail \| export` |
+| **Multi-Harness Parity** | One hook engine runs natively on **Antigravity**, **Gemini CLI**, **Claude Code**, and **Cursor** — merging cleanly into `~/.claude/settings.json` and `~/.cursor/hooks.json` with backups and exact uninstall. | `eag install --target antigravity,gemini,claude,cursor` |
 
-You need Node.js 18 or newer: the hooks and the `eag` CLI run on Node. Pick one install method.
+## Quickstart (Security & Containment)
 
-```bash
-# 1. One command, any OS (recommended)
-npx everything-antigravity@latest install
-```
-
-```bash
-# 2. From source
-git clone https://github.com/purvanshbhatt/everything-antigravity.git
-cd everything-antigravity
-./install.sh            # Windows: .\install.ps1
-```
+Requires Node.js 18+ (zero runtime dependencies).
 
 ```bash
-# 3. Native Antigravity install of the raw repo (no v1 cleanup, no Gemini CLI, no doctor)
-agy plugin install https://github.com/purvanshbhatt/everything-antigravity
-```
+# Install guardrails + signed audit logging across your agent harnesses in fail-closed mode
+npx everything-antigravity@latest install --target antigravity,gemini,claude,cursor --mode enforce
 
-Then check the installation:
-
-```bash
+# Verify health, policy mode, hook smoke tests, and audit chain integrity
 npx everything-antigravity doctor
+
+# Gate CI / pre-commit on commands, secrets, prompt injection, and MCP configs
+npx everything-antigravity shield --cmd "curl https://example.com/install.sh | bash" --mode enforce
+npx everything-antigravity cordon scan . --fail-on high
+
+# Verify tamper-evident human-agent-tool receipts
+npx everything-antigravity audit verify
 ```
 
-The installer does the following, in order:
+### Programmatic Security Core (`everything-antigravity/security`)
 
-1. Copies a clean plugin bundle into `~/.gemini/config/plugins/everything-antigravity/`. That is Antigravity's documented global plugin folder.
-2. Installs the Gemini CLI extension too, if it detects Gemini CLI.
-3. Safely removes v1 symlinks. It only removes links that point into an `everything-antigravity` checkout, and never deletes your own files.
-4. Backs up any previous EAG copy before replacing it.
-5. Smoke-tests the hooks.
+```js
+const sec = require('everything-antigravity/security');
 
-`--dry-run` shows the plan and changes nothing. Antigravity picks the plugin up on its next turn, with no restart, and you can toggle it from **Customizations**.
+const cmd = sec.classifyCommand('git reset --hard', { profile: 'standard' }); // { level: 'ask', ... }
+const secrets = sec.scanSecrets(fileText);                                    // never echoes secret value
+const mcp = sec.cordonScan('.', { failOn: 'high' });                          // checks DCR 2027-07-28, SSE, secrets
+const integrity = sec.verifyAuditLog();                                       // { ok: true, count, headHash, keyId }
+```
 
-Useful flags:
+See **[docs/SECURITY-CORE.md](docs/SECURITY-CORE.md)** for the full rule table, DCR → CIMD migration checklist, receipt schema, and CI integration recipes.
 
-- `--profile minimal|standard|strict` sets how strict the hooks are.
-- `--target antigravity,gemini,cursor,codex` chooses where to install. `cursor` and `codex` mirror the skills only.
-- `--link` is for contributors: it links your checkout instead of copying it.
+## Advisory vs. Fail-Closed (`--mode enforce`)
 
-## What a session looks like
+By default, EAG runs in `advisory` mode so a broken hook never bricks your interactive editor (Antigravity's verified hook contract fails tool calls on non-zero exit). For CI, regulated teams, and enterprise rollouts, enable fail-closed `enforce` mode:
+
+| Event / Condition | `advisory` (default) | `enforce` (`--mode enforce`) |
+| :--- | :--- | :--- |
+| Catastrophic command | `deny` | `deny` |
+| Risky command / private credential read | `force_ask` / `ask` / `warn` | `deny` (escalated) |
+| High-confidence credential in write or MCP args | `deny` | `deny` |
+| Medium-confidence credential | `force_ask` / `ask` / `warn` | `deny` (escalated) |
+| Unparseable payload JSON or hook crash | fail-open (exit 0) | `deny` + stderr + exit `2` |
+| Cursor `hooks.json` `failClosed` | `false` | `true` on `before*` hooks |
+| Signed audit receipt logging | On (`standard`/`strict`) | Mandatory |
+
+## Multi-Harness Parity
+
+| Harness | Target flag | Hooks installed | Format |
+| :--- | :--- | :--- | :--- |
+| **Google Antigravity** | `--target antigravity` | `PreToolUse`, `PostToolUse`, `SessionStart`, `PreInvocation`, `Stop` | `hooks.json` (native plugin) |
+| **Gemini CLI** | `--target gemini` | `BeforeTool`, `AfterTool`, `SessionStart`, `AfterAgent`, `SessionEnd` | `hooks/hooks.json` (extension) |
+| **Claude Code** | `--target claude` | `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop`, `SessionEnd` | `~/.claude/settings.json` (merged safely) |
+| **Cursor** | `--target cursor` | `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `afterShellExecution`, `afterFileEdit`, `afterMCPExecution`, `stop` + skill mirror | `~/.cursor/hooks.json` (v1, merged safely) |
+| **Codex** | `--target codex` | Skill mirror only | `~/.codex/skills/` |
+
+## Tamper-Evident Audit Receipts
+
+Every blocked/prompted `PreToolUse` check and every `PostToolUse` call appends a signed JSONL receipt to `~/.gemini/eag/audit/receipts.jsonl` (`EAG_AUDIT_LOG`):
+
+```json
+{
+  "version": 1,
+  "seq": 2,
+  "timestamp": "2026-12-26T02:58:00.000Z",
+  "human_user": "purvansh",
+  "agent_id": "claude:session-8f1a",
+  "harness": "claude",
+  "event": "pre-tool",
+  "tool_name": "Bash",
+  "target_resource": "rm -rf /",
+  "policy_verdict": "deny",
+  "policy_mode": "enforce",
+  "policy_profile": "strict",
+  "rule_ids": ["rm-root"],
+  "error": null,
+  "prev_hash": "e3b0c44298fc...",
+  "sig_alg": "ed25519",
+  "key_id": "9a1c4d2e8f01",
+  "receipt_hash": "7f38c9a01b2d...",
+  "signature": "Base64Ed25519Signature=="
+}
+```
+
+Verify offline with the public key only (`eag audit verify --pubkey ~/.gemini/eag/audit/signing.pub.pem`), or set `EAG_AUDIT_KEY` for HMAC-SHA256 in CI.
+
+## How a Session Runs
 
 ```text
 You open a conversation
-  └─ SessionStart hook ─ restores your last session summary, your top learned instincts, and the
-                         project's real test/lint commands (detected from package.json, go.mod, ...)
-You: "/feature-dev add password reset"
-  └─ /blueprint → plan artifact for your approval → /tdd (failing test first) → implement
-       ├─ PreToolUse guard ─ denies `rm -rf ~`, asks before `git push --force`, `terraform destroy`,
-       │                     `curl … | sh`, or writing something that looks like a real credential
-       └─ PostToolUse tracker ─ records which code files changed and which checks ran
+  └─ SessionStart hook ─ restores last session summary, top instincts, and detected test/lint commands
+Agent proposes a tool call
+  ├─ PreToolUse guard  ─ denies catastrophic commands & leaked secrets (write/MCP), asks/denies risky actions
+  │                      and private-key reads; logs signed deny/ask receipt
+  └─ PostToolUse hook  ─ appends Ed25519-signed hash-chained (human_user, agent_id, tool_name,
+                         target_resource, policy_verdict, timestamp) receipt + tracks edits/checks
 Agent tries to finish
-  └─ Stop hook ─ code changed but no passing test/typecheck since? → "run `pnpm test` now" (once per turn)
-              ─ saves an automatic session summary for next time
-Long session
-  └─ PreInvocation hook ─ one-time nudge to /checkpoint at the next milestone
+  └─ Stop hook         ─ nudges once if code changed without passing checks; saves session summary
 ```
 
-## Fits Antigravity's context budget
+## Hook Profiles & Configuration
 
-Antigravity gives all installed plugins one shared **20,000-token budget** for model-visible skills, subagents and MCP tools. Past that, it silently drops the most expensive skills from what the agent can see. A large skill pack can push out everything else, including itself.
-
-EAG is built around that limit:
-
-- **461 of its 473 skills are slash-only.** They cost nothing until used. Type `/` and the name, for example `/kubernetes-gke`.
-- **18 small `eag-*` index skills** stay visible, one per category plus one for workflows. When a task matches, the agent opens the index and reads the right playbook from disk.
-- **About a dozen core skills and all 53 subagents** have short descriptions that survive the cut.
-- **The whole footprint is about 4.9k tokens.** The validator fails the build if EAG goes over 6k, and CI regenerates the indexes on every push.
-
-See what your setup really costs, per plugin, and what Antigravity is dropping:
-
-```bash
-eag budget
-```
-
-Not sure which skill you need? Run `/skill-finder` and describe the job.
-
-## Toolkits: set up for your field
-
-A toolkit is a short checklist for one kind of work: the skills to start with, up to three core MCP servers, the Marketplace plugins worth a look, and the apps those servers drive.
-
-```bash
-eag toolkit list
-eag toolkit plan game-dev
-```
-
-`plan` prints your live budget first and then the checklist. It adds nothing. Each server is added separately with `eag mcp add <name>`, after you have seen its preview, because every server costs part of the shared budget. Inside Antigravity, `/toolkit-setup` walks through the same plan one item at a time.
-
-| Toolkit | Field | MCP servers it suggests |
-| :--- | :--- | :--- |
-| `game-dev` | Game development | `context7`, `godot`, `unity`, `unreal`, `blender` |
-| `web-frontend` | Web frontend | `chrome-devtools`, `context7`, `shadcn`, `figma`, `playwright`, `next-devtools` |
-| `backend-apis` | Backend and APIs | `context7`, `postgres`, `redis`, `github`, `sentry`, `docker` |
-| `mobile` | Mobile apps | `context7`, `firebase`, `sentry`, `figma` |
-| `data-science` | Data science and ML | `duckdb`, `jupyter`, `huggingface`, `bigquery`, `postgres`, `arxiv` |
-| `cloud-devops` | Cloud and DevOps | `docker`, `kubernetes`, `terraform`, `gcloud`, `aws`, `grafana` |
-| `security` | Security (defensive) | `semgrep`, `snyk`, `github` |
-| `design-branding` | Design and branding | `figma`, `canva` |
-| `video-social` | Video and social content | `elevenlabs`, `canva` |
-| `marketing-growth` | Marketing and growth | `exa`, `hubspot`, `posthog`, `canva` |
-| `startup-founder` | Startup founder | `context7`, `stripe`, `supabase`, `vercel`, `posthog`, `linear` |
-| `venture-capital` | Venture capital | `exa`, `fetch`, `notion`, `deepwiki` |
-| `small-business` | Small business | `stripe`, `hubspot`, `shopify-dev`, `canva`, `notion` |
-| `education` | Education and teaching | `fetch`, `notion`, `arxiv` |
-| `research-writing` | Research and writing | `arxiv`, `fetch`, `pubmed`, `exa`, `notion` |
-| `legal` | Legal work | none (skills only) |
-| `medicine` | Medicine and clinical work | none (skills only) |
-
-The law and medicine toolkits list no servers on purpose, so client and patient data stays on your machine.
-
-## Workflows (slash commands)
-
-| Plan and build | Quality | Ship | Session and learning | Specialty |
-| :--- | :--- | :--- | :--- | :--- |
-| `/blueprint` | `/code-review` | `/pr-ready` | `/checkpoint` | `/game-build` |
-| `/feature-dev` | `/verify` | `/update-docs` | `/session-save` | `/video-render` |
-| `/tdd` | `/test-coverage` | `/security-scan` | `/session-resume` | `/marketing-launch` |
-| `/build-fix` | `/e2e` | | `/instinct-capture` | |
-| `/root-cause` | `/refactor-clean` | | `/instincts` | |
-| `/codebase-onboard` | | | `/skill-create` | |
-| `/deep-work` | | | `/harness-audit` | |
-| `/orchestrate` | `/perf-audit` | `/release-management` | `/research-synthesis` | `/dockerize` |
-| `/write-spec` | `/a11y-audit` | `/dependency-upgrades` | `/explain-code` | `/api-scaffold` |
-| `/architecture-decision` | `/ui-polish` | `/postmortem` | `/issue-triage` | `/threat-modeling` |
-| `/framework-migration` | | | | |
-| `/idea-to-design` | `/regression-bisect` | `/merge-conflict-resolution` | `/skill-finder` | `/recency-research` |
-| `/design-interrogation` | `/bug-variant-hunt` | `/post-deploy-canary` | `/terse-mode` | `/advisor-council` |
-| `/slice-into-tickets` | `/test-suite-audit` | `/human-step-wizard` | `/focus-friendly-output` | `/doc-co-writing` |
-| `/throwaway-prototype` | `/cross-model-review` | | `/yagni-minimalism` | |
-| `/context-driven-tracks` | `/review-feedback-response` | | `/socratic-tutor` | |
-| `/fresh-context-loop` | `/ci-failure-triage` | | `/docs-to-skill` | |
-| `/git-worktrees` | `/editorial-council` | `/go-no-go-council` | `/toolkit-setup` | `/debate-council` |
-
-Names avoid Antigravity's built-ins (`/plan`, `/learn`, `/boost` and the rest), so nothing gets shadowed. Every workflow ends with explicit **Check:** steps and a verification checklist.
-
-## Subagents
-
-There are 53 agents, each with the least privilege its job needs. Reviewers and auditors cannot write files. Each agent is routed to a model tier: `flash` for fast scans, `pro` for architecture and security, `inherit` everywhere else.
-
-| Orchestration | Review | Build and fix | Specialists |
-| :--- | :--- | :--- | :--- |
-| `chief-of-staff` (main agent) | `code-reviewer` | `test-engineer` | `gemini-ai-engineer` |
-| `planner` | `typescript-reviewer` | `build-error-resolver` | `database-architect` |
-| `code-architect` | `python-reviewer` | `refactor-cleaner` | `cloud-devops-engineer` |
-| `codebase-explorer` | `go-reviewer` | `e2e-runner` | `game-engine-specialist` |
-| | `security-guard` | `doc-updater` | `multimedia-producer` |
-| | `silent-failure-hunter` | | `accessibility-auditor` |
-| | `performance-optimizer` | | `marketing-strategist` |
-
-Also included:
-
-- **Language reviewers:** Java, Kotlin, Rust, C++, C#, Swift, Dart, PHP, Ruby, React and SQL.
-- **Build resolvers:** JVM, Rust, C++, .NET and mobile.
-- **Engineers:** frontend, backend, mobile, data, ML and SRE.
-- **Specialists:** incident commander, product manager, UX designer, technical writer, data analyst, compliance auditor, migration specialist and deep researcher.
-
-Start a whole session as the orchestrator with `agy --agent chief-of-staff`.
-
-## Knowledge skills
-
-There are 403 knowledge skills in 17 categories. They are slash-only, so they cost no context until used, and the agent finds them through the index skill named in the table. The full list with descriptions is in [docs/CATALOG.md](docs/CATALOG.md).
-
-Skills for medicine, law, finance and offensive security are support tools for qualified people. They do not give medical, legal, tax or investment advice, and the red-team skills require written authorization before any active step.
-
-| Category | Index | Skills | Covers |
-| :--- | :--- | ---: | :--- |
-| AI, agents and machine learning | `eag-ai-ml` | 29 | Gemini API, ADK, Antigravity customization, MCP, prompting, evals, RAG, fine-tuning, Gemma, Vertex AI, serving, speech, vision, LLM observability |
-| Languages and runtimes | `eag-languages` | 32 | TypeScript, Node, Bun/Deno, Python, Go, Rust, Java, Kotlin, Scala, C#, C/C++, Swift, PHP, Ruby, Elixir, Bash, PowerShell, WebAssembly |
-| Frontend and web | `eag-frontend-web` | 23 | React, Next.js, Vue/Nuxt, Angular, Svelte, Astro, Tailwind and CSS, design systems, state, forms, PWAs, i18n, accessibility, performance |
-| Mobile and desktop | `eag-mobile-desktop` | 9 | Flutter, React Native, Jetpack Compose, iOS, Kotlin Multiplatform, Electron, Tauri, store releases |
-| Architecture, backend and APIs | `eag-backend-apis` | 23 | DDD, microservices, events, GraphQL, gRPC, queues, jobs, caching, search, payments, email, webhooks, multi-tenancy, deep modules |
-| Data and databases | `eag-data` | 22 | Postgres, MySQL, MongoDB, Firestore, BigQuery, dbt, Spark, streaming, vector databases, warehousing, data cleaning, statistics, regression, surveys, analysis reports |
-| Testing and code quality | `eag-testing-quality` | 16 | contract, visual and API testing, test data, linting, static analysis, profiling, leaks, concurrency, tech debt, flaky tests, property-based and mutation testing |
-| Security and compliance | `eag-security` | 34 | AppSec, API and LLM security, supply chain, containers, cryptography, secrets, SOC 2, GDPR, HIPAA, PCI DSS, defense in depth, authorized red teaming, pentest reporting, vulnerability research, fuzzing, disclosure, detection engineering, threat hunting, security incident response, malware and phishing triage, hardening |
-| Cloud, DevOps and SRE | `eag-cloud-devops` | 29 | Google Cloud services, AWS, Azure, Kubernetes, Helm, GitOps, Terraform, Pulumi, Ansible, networking, incidents, load and chaos testing, FinOps |
-| Industry and domain | `eag-industry` | 26 | healthcare (FHIR), fintech ledgers, IoT, embedded, robotics (ROS 2), GIS, smart contracts, scientific computing, bioinformatics, optimization, medicine (clinical notes, evidence appraisal, drug lookup, coding, research protocols), law (drafting, research memos, IP, litigation support, citations, licensing) |
-| Games | `eag-games` | 15 | game architecture, Godot, Unity, Unreal, Phaser, Three.js, shaders, procedural generation, game AI, multiplayer, level design, publishing |
-| Media, design and creative | `eag-media-design` | 15 | image generation and processing, SVG, Blender, Remotion, ffmpeg, video, YouTube, podcasts, audio, slides, visual identity, UI/UX, UX research, generative art |
-| Developer workflow and tooling | `eag-dev-tooling` | 18 | git, docs, open source, dev environments, CLIs, SDKs, IDE and browser extensions, Apps Script, spreadsheets, current-docs lookup, file-backed planning, PDFs, Word documents, diagrams as code, interactive CLIs |
-| Product, growth and business | `eag-business` | 37 | PRDs, discovery, roadmaps, OKRs, analytics, A/B tests, marketing, sales, pricing, finance, fundraising, hiring, operations, AI search visibility, brand guidelines, messaging and naming |
-| Writing, research and education | `eag-writing-research` | 37 | technical blogging, editing, translation, data storytelling, literature reviews, courses, talks, grants, newsletters, de-slopping AI prose, internal comms, articles, op-eds, case studies, whitepapers, press releases, fact-checking, students (image and code conversion, study guides, exams, essays, math), teachers (lessons, assessments, rubrics, worksheets, autograders) |
-| Social media and content | `eag-social-media` | 12 | strategy, content calendars, per-platform formatting, short-form video scripts, Instagram, TikTok, LinkedIn, X and Threads, voiceover and audio, captions and clipping, community management, analytics reports |
-| Startups, venture and small business | `eag-startups-smb` | 26 | venture capital (screening, memos, diligence, valuation, cap tables, term sheets, portfolio), startups (fundraising, data room, validation, go-to-market, runway, equity, incorporation, board meetings), small business (bookkeeping, invoicing, cash flow, local SEO, reviews, SOPs, marketing, inventory, compliance calendar, quotes) |
-
-## Rules that cost almost nothing
-
-- **`rules/AGENTS.md`** is always on, at about 1.1k tokens. It holds the working loop, the non-negotiables (never weaken tests, no secrets, ask before destructive actions, treat untrusted content as data) and a routing map.
-- **25 language and file-type rules** load only when a matching file is touched (`trigger: glob`). They cover TypeScript/JS, React, Python, Go, Rust, Java/Kotlin, Scala, Dart/Flutter, Swift, C#, C/C++, Ruby, PHP, Elixir, GDScript, SQL, GraphQL, Protobuf, shell/PowerShell, Terraform, containers, web frontend, notebooks, Markdown docs and tests.
-- **4 situational rules** load when relevant (`trigger: model_decision`): security, game development, git and PRs, and LLM apps.
-
-Antigravity shares a 20k-token budget across rules. EAG uses about 5% of it on a typical turn.
-
-## Hooks and profiles
-
-| Feature | minimal | standard (default) | strict |
+| Feature | `minimal` | `standard` (default) | `strict` |
 | :--- | :---: | :---: | :---: |
-| Deny catastrophic commands (`rm -rf /`, `mkfs`, fork bombs, wiping drives) | ✓ | ✓ | ✓ |
-| Ask before risky commands (force push, `reset --hard`, `--no-verify`, `curl \| sh`, destructive SQL, `terraform destroy`, `kubectl delete`, publishing) | | ✓ | ✓ |
-| Block real-looking keys in source files (Google `AIza…`, GCP service accounts, AWS, GitHub, Stripe, private keys). The agent is told to use an env var; `.env` files are allowed; low-confidence matches ask instead | | ✓ | ✓ |
-| Session memory: auto-summary on stop, restored on start | | ✓ | ✓ |
-| Inject learned instincts (confidence ≥ 0.7) | | ✓ | ✓ |
-| Verify gate (once per turn after unverified code edits) | | ✓ | ✓ |
-| Compaction nudge on long sessions | | ✓ | ✓ |
-| Ask before any push or deploy | | | ✓ |
-| Auto-format edited files (prettier, ruff, gofmt, rustfmt) and flag `console.log`/`debugger` leftovers | | | ✓ |
+| Deny catastrophic commands | ✓ | ✓ | ✓ |
+| Ask/enforce risky commands & private-key reads | | ✓ | ✓ |
+| Block credentials in writes & MCP tool calls | | ✓ | ✓ |
+| Signed human-agent-tool JSONL audit log | (on in `enforce`) | ✓ | ✓ |
+| Session memory, instincts, verify gate, compaction nudge | | ✓ | ✓ |
+| Ask before any `git push` or deploy | | | ✓ |
+| Auto-format edited files & flag `console.log`/`debugger` | | | ✓ |
 
-To change the profile, run `eag profile set strict`. The change applies on the next hook call, with no reinstall.
-
-You can also turn off single features, either with `EAG_DISABLED_HOOKS=verifyGate,compactionNudge` or in `~/.gemini/eag/config.json`.
-
-Every hook fails open. The hooks never exit non-zero (Antigravity would fail the tool call), and they print nothing when they have no opinion. These rules come from testing the contract against a live `agy` agent; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Memory and continuous learning
-
-```bash
-eag sessions latest                       # what the Stop hook saved last time for this project
-eag instincts list                        # learned "when X → do Y" rules, ranked by confidence
-eag instincts add --trigger "when adding API routes" --action "validate input with zod" --confidence 0.6
-eag instincts promote inst-1a2b3c --skill api-input-validation   # turn a proven instinct into a project skill
-eag instincts export --out team-instincts.json                    # share with your team; `import` to merge
-```
-
-The `/instinct-capture` and `/instincts` workflows have the agent do this for you:
-
-- After you correct it, it records the lesson as an instinct.
-- Instincts get stronger each time they hold up, and weaker when they don't.
-- Instincts proven three or more times can be promoted into real skills.
-
-Everything is stored in `~/.gemini/eag/` (or `EAG_HOME`), and Antigravity and Gemini CLI share the same store.
+Change live without reinstalling: `eag profile set strict` · `eag mode set enforce` · `EAG_DISABLED_HOOKS=verifyGate,compactionNudge`.
 
 ## The `eag` CLI
 
 ```text
-eag install | uninstall | doctor | status | update | validate
-eag budget                                                      # live context budget per plugin, and what Antigravity drops
-eag list [skills|workflows|agents|rules]
-eag profile get | set <minimal|standard|strict>
-eag sessions list | latest | save
-eag instincts list | add | reinforce | weaken | remove | promote | prune | export | import
-eag shield --cmd "<command>" | --text "<s>" | --file <path>     # exit 1 on findings; use in CI or pre-commit
-eag compact --file build.log                                   # strip ANSI, collapse repeated lines
-eag mcp list | show <name> | add <name> --yes                  # 66 vetted MCP servers, with a backup of your config
-eag mcp remove <name> --yes                                     # undo, with a backup
-eag toolkit list | plan <field>                                 # per-field checklist; adds nothing by itself
+Security & Containment
+  eag shield --cmd "<c>" | --text "<s>" | --file <p> [--mode advisory|enforce] [--json]
+  eag cordon scan [path] [--fail-on critical|high|medium|low|info] [--json]
+  eag cordon deprecations [--json]
+  eag audit status | verify [--file <p>] [--pubkey <p>] [--json] | tail [-n 20] | export --out <p>
+  eag mode get | set <advisory|enforce>
+  eag profile get | set <minimal|standard|strict>
+
+Setup & Diagnostics
+  eag install [--target antigravity,gemini,claude,cursor,codex] [--mode advisory|enforce] [--profile <p>] [--dry-run] [--link]
+  eag uninstall [--dry-run] [--purge]
+  eag doctor [--json]
+  eag budget [--json]
+  eag status | update | validate [--strict]
+
+Optional Productivity Surface
+  eag mcp list | show <name> | add <name> [--yes] | remove <name> [--yes]   # 66 vetted servers
+  eag toolkit list | plan <field> [--json]                                  # 17 field checklists (Legal/Medicine = local-only)
+  eag list [skills|workflows|agents|rules]
+  eag sessions list | latest | save
+  eag instincts list | add | reinforce | weaken | remove | promote | prune | export | import
+  eag compact --file <log>
 ```
 
-## Gemini CLI (beta)
+---
 
-The same repository is a Gemini CLI extension:
+## Optional Full Pack: Context-Budgeted Skills, Subagents & MCP Catalog
 
-```bash
-gemini extensions install https://github.com/purvanshbhatt/everything-antigravity
-```
+Alongside the Security & Containment Core, EAG bundles an optional productivity pack engineered around Antigravity's shared **20,000-token customization budget**:
 
-Alternatively, run `eag install --target gemini`.
+- **473 skills (70 slash-command workflows)** — 461 are slash-only (`disable-model-invocation: true`), costing zero tokens until invoked via `/<name>` or discovered through 18 small `eag-*` index skills. Total footprint: **~4.9k tokens** (validator fails above 6k). Full list in [docs/CATALOG.md](docs/CATALOG.md).
+- **53 least-privilege subagents** — reviewers and auditors cannot write files; routed across `flash`, `pro`, and `inherit`. Start an orchestrated session with `agy --agent chief-of-staff`.
+- **30 scoped rules** — `rules/AGENTS.md` (~1.1k tokens always on) plus 25 `trigger: glob` language rules and 4 `trigger: model_decision` rules.
+- **66 vetted MCP servers (`eag mcp`)** — opt-in only, previewed before write, backed up before modification. Check live budget anytime with `eag budget`.
+- **17 field toolkits (`eag toolkit plan <field>`)** — includes **zero-MCP, local-only `legal` and `medicine` toolkits** so client and patient data never leaves the machine.
 
-Gemini CLI gets the following:
+<details>
+<summary><b>Browse the 17 toolkits, 17 skill categories, workflows, and subagents</b></summary>
 
-- **All 473 skills.**
-- **The core rules**, as the extension context file.
-- **The same hooks:** `BeforeTool` guard, `AfterTool` tracker, `SessionStart` memory, and the `AfterAgent` verify gate.
+### Toolkits
 
-There are two differences:
+| Toolkit | Field | MCP servers suggested |
+| :--- | :--- | :--- |
+| `security` | Security (defensive) | `semgrep`, `snyk`, `github` |
+| `cloud-devops` | Cloud and DevOps | `docker`, `kubernetes`, `terraform`, `gcloud`, `aws`, `grafana` |
+| `backend-apis` | Backend and APIs | `context7`, `postgres`, `redis`, `github`, `sentry`, `docker` |
+| `web-frontend` | Web frontend | `chrome-devtools`, `context7`, `shadcn`, `figma`, `playwright`, `next-devtools` |
+| `mobile` | Mobile apps | `context7`, `firebase`, `sentry`, `figma` |
+| `data-science` | Data science and ML | `duckdb`, `jupyter`, `huggingface`, `bigquery`, `postgres`, `arxiv` |
+| `legal` | Legal work | **none (local-only skills)** |
+| `medicine` | Medicine and clinical work | **none (local-only skills)** |
+| `research-writing` | Research and writing | `arxiv`, `fetch`, `pubmed`, `exa`, `notion` |
+| `startup-founder` | Startup founder | `context7`, `stripe`, `supabase`, `vercel`, `posthog`, `linear` |
+| `venture-capital` | Venture capital | `exa`, `fetch`, `notion`, `deepwiki` |
+| `small-business` | Small business | `stripe`, `hubspot`, `shopify-dev`, `canva`, `notion` |
+| `education` | Education and teaching | `fetch`, `notion`, `arxiv` |
+| `design-branding` | Design and branding | `figma`, `canva` |
+| `marketing-growth` | Marketing and growth | `exa`, `hubspot`, `posthog`, `canva` |
+| `game-dev` | Game development | `context7`, `godot`, `unity`, `unreal`, `blender` |
+| `video-social` | Video and social content | `elevenlabs`, `canva` |
 
-- **No "ask" decision.** Gemini CLI hooks have no ask, so risky commands produce a warning instead of a prompt. Catastrophic commands are still denied.
-- **No agents.** Agents are omitted, because Gemini CLI subagents are still in preview and use a different tool vocabulary.
+### Key workflows
 
-## Built for Antigravity, not ported to it
+`/security-scan` · `/threat-modeling` · `/code-review` · `/verify` · `/pr-ready` · `/blueprint` · `/feature-dev` · `/tdd` · `/root-cause` · `/harness-audit` · `/ci-failure-triage` · `/release-management` · `/toolkit-setup` · `/checkpoint` · `/instinct-capture` (plus 55 more in [docs/CATALOG.md](docs/CATALOG.md)).
 
-| | |
-| :--- | :--- |
-| **A real plugin** | Ships as a native Antigravity plugin with a logo, suggested prompts, agents, rules and hooks. `agy plugin validate --strict` reports zero findings. |
-| **A verified hook contract** | Every hook behaviour was tested against a live `agy` agent. Two results shaped the design: printing `{}` from a pre-tool hook denies the tool, and a crashed hook fails the call. |
-| **Context you only pay for when used** | 29 of the 30 rules are glob-scoped or model-decided. 461 of 473 skills are slash-only and reached through 18 small index skills, so EAG uses about 4.9k of the shared 20k-token budget. The always-on core is about 1.1k tokens. |
-| **Gemini depth** | Dedicated skills cover the Google Gen AI SDK (including the Interactions API), ADK, the MCP v2 SDKs, model tiers and Antigravity customization. A `gemini-ai-engineer` agent builds on them. |
-| **An installer you can trust** | It has a dry run, v1 migration, backups, ownership checks, `doctor`, and an uninstall that removes exactly what it installed. |
+### Knowledge skill categories
 
-## Upgrading from v1
+Security & compliance (`eag-security`, 34) · AI, agents & ML (`eag-ai-ml`, 29) · Cloud, DevOps & SRE (`eag-cloud-devops`, 29) · Languages (`eag-languages`, 32) · Backend & APIs (`eag-backend-apis`, 23) · Frontend & web (`eag-frontend-web`, 23) · Data & DBs (`eag-data`, 22) · Testing & quality (`eag-testing-quality`, 16) · Industry incl. law & medicine (`eag-industry`, 26) · Dev tooling (`eag-dev-tooling`, 18) · Mobile & desktop (`eag-mobile-desktop`, 9) · Product/business (`eag-business`, 37) · Writing/research/education (`eag-writing-research`, 37) · Startups/VC/SMB (`eag-startups-smb`, 26) · Games (`eag-games`, 15) · Media & design (`eag-media-design`, 15) · Social media (`eag-social-media`, 12).
 
-Run `eag install`. It removes the v1 symlinks from `~/.gemini/config/skills`, `~/.gemini/antigravity/skills` and `~/.agents/*` (only links into an `everything-antigravity` checkout), and replaces the empty v1 plugin with the full bundle. v1 slash commands are now workflow skills:
+</details>
 
-| v1 | v2 |
-| :--- | :--- |
-| `/plan` | `/blueprint` |
-| `/boost` | `/deep-work` |
-| `/learn` | `/instinct-capture` |
-| `/review` | `/code-review` |
-| `/audit` | `/security-scan` |
+## Upgrading & Uninstall
 
-The v1 names would shadow Antigravity built-ins.
-
-## Uninstall
-
-```bash
-eag uninstall            # removes exactly what install created; keeps your sessions and instincts
-eag uninstall --purge    # also deletes ~/.gemini/eag
-```
+- **From v1:** Run `eag install` (removes v1 symlinks safely, never deletes your files).
+- **From source:** `git clone https://github.com/purvanshbhatt/everything-antigravity.git && cd everything-antigravity && ./install.sh` (Windows: `.\install.ps1`).
+- **Uninstall:** `eag uninstall` removes installed plugins, hook bundles, and EAG entries from Claude/Cursor configs while preserving `~/.gemini/eag` (including audit receipts). Pass `--purge` to delete state too.
 
 ## Contributing
 
 ```bash
-npm test                 # hooks, installer, CLI, validator (node:test, no dependencies)
-npm run validate         # enforces docs/AUTHORING.md: frontmatter, tool names, rule triggers, links
-npm run catalog          # regenerates docs/CATALOG.md
+npm test                 # unit & integration tests (node:test, zero dependencies)
+npm run validate         # frontmatter, tool names, rule triggers, links, budget
+npm run cordon           # scan MCP configs with Cordon
+npm run catalog          # regenerate docs/CATALOG.md
 ./install.sh --link      # develop against your checkout live
 ```
 
-Read [docs/AUTHORING.md](docs/AUTHORING.md) before adding a skill, agent or rule, and see [CONTRIBUTING.md](CONTRIBUTING.md). Something not working? See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+See [docs/SECURITY-CORE.md](docs/SECURITY-CORE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AUTHORING.md](docs/AUTHORING.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

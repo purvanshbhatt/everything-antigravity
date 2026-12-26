@@ -1,11 +1,11 @@
 {
   "name": "everything-antigravity",
   "displayName": "Everything Antigravity",
-  "version": "2.4.0",
-  "description": "The performance pack for Google Antigravity and Gemini CLI: 473 skills (70 slash-command workflows) across engineering, data, cloud, security, medicine, law, education, creative and business work, built to fit the context budget, 53 specialist subagents, glob-scoped language rules, and verified hooks for command guarding, secret protection, session memory, continuous learning and a verify-before-done gate.",
+  "version": "2.4.1",
+  "description": "Agent security & containment engine (AgentShield, Cordon MCP/DCR scanner, fail-closed --mode enforce, Ed25519 hash-chained audit logs) with optional 473 skills (70 workflows), 53 subagents, and 66 vetted MCP servers for Antigravity, Gemini CLI, Claude Code, and Cursor.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "/feature-dev add password reset to this app, test-first",
+    "/security-scan audit this repository and its MCP configs",
     "/code-review my current changes before I open a PR",
     "/harness-audit my Antigravity setup and tell me what to fix"
   ],
@@ -13,21 +13,22 @@
     "name": "Purvansh Bhatt",
     "url": "https://github.com/purvanshbhatt"
   },
-  "homepage": "https://github.com/purvanshbhatt/everything-antigravity#readme",
+  "homepage": "https://purvanshbhatt.github.io",
   "repository": {
     "type": "git",
     "url": "https://github.com/purvanshbhatt/everything-antigravity"
   },
   "license": "MIT",
   "keywords": [
+    "ai-security",
+    "agent-containment",
+    "devsecops",
+    "mcp",
     "antigravity",
-    "gemini",
     "gemini-cli",
-    "skills",
-    "subagents",
+    "claude-code",
+    "cursor",
     "hooks",
-    "agentic-engineering",
-    "tdd",
     "security"
   ]
 }

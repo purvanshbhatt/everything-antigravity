@@ -1,0 +1,44 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "node scripts/hooks/run.js session-start --harness claude", "timeout": 10 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|Read|mcp__.*",
+        "hooks": [
+          { "type": "command", "command": "node scripts/hooks/run.js pre-tool --harness claude", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|Read|mcp__.*",
+        "hooks": [
+          { "type": "command", "command": "node scripts/hooks/run.js post-tool --harness claude", "timeout": 20 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "node scripts/hooks/run.js stop --harness claude", "timeout": 15 }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "node scripts/hooks/run.js session-end --harness claude", "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}

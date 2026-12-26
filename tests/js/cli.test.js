@@ -91,6 +91,21 @@ test('profile get/set round-trips and rejects unknown profiles', () => {
   assert.notEqual(run(['profile', 'set', 'yolo'], { home }).code, 0);
 });
 
+test('mode get/set round-trips and shield --mode enforce escalates ask to deny', () => {
+  const home = tmp('eag-c-');
+  assert.match(run(['mode', 'get'], { home }).out, /advisory/);
+  assert.equal(run(['mode', 'set', 'enforce'], { home }).code, 0);
+  assert.match(run(['mode', 'get'], { home }).out, /enforce/);
+  assert.notEqual(run(['mode', 'set', 'bypass'], { home }).code, 0);
+
+  const sh = run(['shield', '--cmd', 'git reset --hard', '--mode', 'enforce', '--json'], { home });
+  assert.equal(sh.code, 1);
+  const parsed = JSON.parse(sh.out);
+  assert.equal(parsed.mode, 'enforce');
+  assert.equal(parsed.command.level, 'deny');
+  assert.equal(parsed.command.escalatedFrom, 'ask');
+});
+
 test('list skills prints the catalog', () => {
   const r = run(['list', 'skills'], { home: tmp('eag-c-') });
   assert.equal(r.code, 0);

@@ -1,8 +1,13 @@
 {
   "name": "everything-antigravity",
-  "version": "2.4.0",
-  "description": "The one-stop performance pack for Google Antigravity and Gemini CLI: 473 skills (70 slash-command workflows), 53 subagents, 66 vetted MCP servers, glob-scoped rules, and verified hooks for guarding, memory, continuous learning and verify-before-done.",
+  "version": "2.4.1",
+  "description": "Agent security & containment engine (PreToolUse/PostToolUse hooks, fail-closed --mode enforce, Cordon MCP/DCR scanner, Ed25519 hash-chained audit logs) with optional 473-skill pack for Google Antigravity, Gemini CLI, Claude Code, and Cursor.",
   "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./security": "./security.js",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "eag": "bin/eag.js",
     "everything-antigravity": "bin/eag.js"
@@ -12,10 +17,12 @@
     "validate": "node bin/eag.js validate",
     "validate:strict": "node bin/eag.js validate --strict",
     "catalog": "node scripts/catalog.js",
-    "doctor": "node bin/eag.js doctor"
+    "doctor": "node bin/eag.js doctor",
+    "cordon": "node bin/eag.js cordon scan"
   },
   "files": [
     "bin/eag.js",
+    "security.js",
     "scripts/hooks",
     "scripts/lib",
     "scripts/catalog.js",
@@ -25,6 +32,8 @@
     "assets",
     "hooks.json",
     "hooks/hooks.json",
+    "hooks/claude-settings.json",
+    "hooks/cursor-hooks.json",
     "plugin.json",
     "gemini-extension.json",
     "mcp-configs",
@@ -34,20 +43,23 @@
     "install.ps1",
     "LICENSE",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "keywords": [
+    "ai-security",
+    "agent-containment",
+    "devsecops",
+    "mcp",
     "antigravity",
     "google-antigravity",
-    "gemini",
+    "claude-code",
+    "cursor",
     "gemini-cli",
-    "agentic-engineering",
-    "agent-skills",
-    "subagents",
+    "audit-log",
     "hooks",
-    "mcp",
-    "tdd",
-    "security"
+    "security",
+    "agent-skills"
   ],
   "author": "Purvansh Bhatt",
   "license": "MIT",
@@ -61,5 +73,5 @@
   "bugs": {
     "url": "https://github.com/purvanshbhatt/everything-antigravity/issues"
   },
-  "homepage": "https://github.com/purvanshbhatt/everything-antigravity#readme"
+  "homepage": "https://purvanshbhatt.github.io"
 }

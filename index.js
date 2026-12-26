@@ -16,6 +16,9 @@ const installer = require('./scripts/lib/install');
 const { runDoctor } = require('./scripts/lib/doctor');
 const instincts = require('./scripts/lib/instincts');
 const sessions = require('./scripts/lib/sessions');
+const cordon = require('./scripts/lib/cordon');
+const audit = require('./scripts/lib/audit');
+const { MODES, PROFILES, resolveConfig, setProfile, setMode } = require('./scripts/lib/config');
 
 const ROOT_DIR = __dirname;
 const SKILLS_DIR = path.join(ROOT_DIR, 'skills');
@@ -84,10 +87,21 @@ module.exports = {
   getCommands: getWorkflows,
   getMcpConfig: getMcpCatalog,
   runShieldScan,
-  // core libraries
+  // security core libraries
   classifyCommand,
   scanSecrets,
   scanInjection,
+  cordonScan: cordon.cordonScan,
+  scanMcpConfig: cordon.scanMcpConfig,
+  scanMcpFile: cordon.scanMcpFile,
+  MCP_DEPRECATIONS: cordon.MCP_DEPRECATIONS,
+  audit,
+  MODES,
+  PROFILES,
+  resolveConfig,
+  setProfile,
+  setMode,
+  // pack utilities
   validateRepo,
   parseFrontmatter,
   install: installer.install,

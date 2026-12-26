@@ -28,11 +28,17 @@ EAG's hooks are a safety net for agent mistakes, not a sandbox.
 - **What they can't do.** A determined process can bypass them, for example by encoding a command or writing through another tool.
 - **Untrusted code.** For that, use isolation as well. See the `sandbox-isolation` skill and the `agy --sandbox` flag.
 
-To check a command or a file yourself:
+To check a command, file, MCP config, or audit log yourself:
 
 ```bash
-eag shield --cmd "<command>"
+eag shield --cmd "<command>" [--mode enforce]
 eag shield --file <path>
+eag cordon scan . --fail-on high       # checks secrets, SSE, and July 2027 MCP DCR deprecation
+eag audit verify                       # verifies Ed25519 / HMAC-SHA256 hash-chained receipts
 ```
 
-Both exit 1 on findings, so they can also gate CI or pre-commit hooks.
+All commands exit `1` on findings or tampered receipts, so they can gate CI or pre-commit hooks.
+
+## Fail-closed enforcement (`--mode enforce`)
+
+By default EAG hooks run in `advisory` mode (fail-open on hook errors so interactive editors never stall). For CI, enterprise deployments, or stricter containment, enable fail-closed mode with `eag mode set enforce`, `EAG_MODE=enforce`, or `eag install --target antigravity,claude,cursor --mode enforce`. In `enforce` mode, malformed payloads and internal hook errors deny the tool call and exit `2`, risky/`ask` actions escalate to `deny`, Cursor `failClosed` is set to `true`, and signed audit logging is mandatory. See [docs/SECURITY-CORE.md](docs/SECURITY-CORE.md).

@@ -2,6 +2,25 @@
 
 All notable changes to Everything Antigravity (EAG) are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.4.1] - 2026-12-26
+
+Security & Containment Core release: dedicated `everything-antigravity/security` entry point, Cordon MCP/DCR scanner, opt-in fail-closed `--mode enforce`, Claude Code & Cursor hook parity, and Ed25519-signed hash-chained audit logs.
+
+### Added
+
+- **Dedicated security entry point (`everything-antigravity/security`).** Exports AgentShield, Cordon, audit logging, policy mode helpers, and multi-harness adapters without requiring any skills. Documented in [docs/SECURITY-CORE.md](docs/SECURITY-CORE.md).
+- **Cordon MCP & DCR scanner (`eag cordon scan` / `eag cordon deprecations`).** Scans `.mcp.json`, `mcp_config.json`, `claude_desktop_config.json`, and `catalog.json` for hardcoded secrets, plaintext HTTP, unpinned `@latest` packages, shell wrappers, broad `/` or `.ssh` mounts, wildcard `autoApprove`, legacy HTTP+SSE transport, and **MCP 2026-07-28 Dynamic Client Registration (DCR) deprecation** (earliest removal **2027-07-28**, migrate to CIMD).
+- **Fail-closed policy mode (`--mode enforce`, `EAG_MODE=enforce`, `eag mode set enforce`).** Unparseable input and hook errors deny and exit `2`, risky/`ask` commands, medium-confidence secrets, and private-credential reads escalate to `deny`, Cursor `failClosed: true` is configured, and signed audit logging is mandatory.
+- **Claude Code & Cursor hook parity.** Full `PreToolUse`/`PostToolUse`/`Stop` adapter support in `scripts/lib/harness.js`, templates in `hooks/claude-settings.json` and `hooks/cursor-hooks.json`, and `eag install --target claude,cursor` merging cleanly with backups and exact uninstall.
+- **Signed human-agent-tool audit log (`eag audit status|verify|tail|export`).** `PreToolUse` blocks/prompts and `PostToolUse` executions append Ed25519-signed (or HMAC-SHA256 via `EAG_AUDIT_KEY`), SHA-256 hash-chained JSONL receipts binding `(human_user, agent_id, tool_name, target_resource, policy_verdict, timestamp)` with automatic secret redaction.
+- **Private credential read & MCP secret guards.** Blocks leaking credentials into outbound MCP tool arguments and flags reading `~/.ssh/id_*`, `.aws/credentials`, ADC JSON, and `.npmrc`.
+
+### Changed
+
+- **README leads with Security & Containment**; the 473-skill / 17-toolkit productivity pack is positioned cleanly below as an optional surface.
+- `eag doctor` now reports policy mode, signed audit chain verification status, and Claude Code / Cursor hook installations.
+- `npm-publish.yml` handles already-published race responses gracefully on consecutive `push` + `release` runs.
+
 ## [2.4.0] - 2026-12-10
 
 Toolkits for each field, skills for investors, founders and small businesses, and automatic publishing.

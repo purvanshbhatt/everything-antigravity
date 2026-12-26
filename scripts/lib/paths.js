@@ -28,6 +28,10 @@ const stateFile = (conversationId) => path.join(eagHome(), 'state', `${safeName(
 const configFile = () => path.join(eagHome(), 'config.json');
 const logFile = () => path.join(eagHome(), 'logs', 'hooks.log');
 const installStateFile = () => path.join(eagHome(), 'install-state.json');
+const auditDir = () => path.join(eagHome(), 'audit');
+const auditLogFile = () => process.env.EAG_AUDIT_LOG || path.join(auditDir(), 'receipts.jsonl');
+const auditKeyFile = () => path.join(auditDir(), 'signing.pem');
+const auditPubKeyFile = () => path.join(auditDir(), 'signing.pub.pem');
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -63,5 +67,6 @@ function logError(where, err, extra) {
 
 module.exports = {
   eagHome, projectKey, safeName, sessionsDir, instinctsFile, stateFile, configFile, logFile,
-  installStateFile, ensureDir, readJson, writeJson, logError,
+  installStateFile, auditDir, auditLogFile, auditKeyFile, auditPubKeyFile,
+  ensureDir, readJson, writeJson, logError,
 };

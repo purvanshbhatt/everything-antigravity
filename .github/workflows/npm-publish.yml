@@ -59,6 +59,15 @@ jobs:
           npm test
       - name: Publish
         if: steps.check.outputs.publish == 'true'
-        run: npm publish --access public --provenance
+        run: |
+          set +e
+          OUT="$(npm publish --access public --provenance 2>&1)"
+          RC=$?
+          echo "$OUT"
+          if [ $RC -ne 0 ] && echo "$OUT" | grep -qi "cannot publish over the previously published versions"; then
+            echo "Version was already published by a concurrent run; treating as success."
+            exit 0
+          fi
+          exit $RC
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

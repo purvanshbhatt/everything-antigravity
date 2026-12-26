@@ -41,7 +41,10 @@ Gemini CLI differences (from the Gemini CLI hooks reference): snake_case payload
 ## Data flow
 
 ```text
+PreToolUse ──► shield guard (cmd/read/write/MCP secrets) ─► deny/ask receipt ─► audit/receipts.jsonl
 PostToolUse ──► state/<conversation>.json   edits[], commands[], lastCodeEditSeq, lastVerifyOkSeq
+            └─► signed hash-chained receipt (human_user, agent_id, tool_name, target_resource,
+                policy_verdict, timestamp) ─► audit/receipts.jsonl (Ed25519 / HMAC-SHA256)
 Stop ─────────► sessions/<project>/auto-<conv>.md       (every turn, overwritten)
               └► verify gate: unverified code edits && !continuationActive && not already nudged
 /session-save ► sessions/<project>/<timestamp>-<slug>.md
@@ -49,16 +52,22 @@ SessionStart ◄─ newest session summary + instincts (≥ 0.7, max 6) + detect
 /instinct-capture ► instincts/<project>.json | instincts/global.json
 ```
 
-All state lives under `~/.gemini/eag/` (`EAG_HOME`). It is shared by Antigravity and Gemini CLI and survives uninstall unless `--purge` is passed.
+All state lives under `~/.gemini/eag/` (`EAG_HOME`). It is shared across Antigravity, Gemini CLI, Claude Code, and Cursor and survives uninstall unless `--purge` is passed.
 
-## Profiles
+## Multi-harness & modes
 
-`scripts/lib/config.js` resolves the effective feature set: profile defaults (`minimal` | `standard` | `strict`), then `~/.gemini/eag/config.json`, then `EAG_HOOK_PROFILE` and `EAG_DISABLED_HOOKS`. Hooks read the config on every call, so changes need no reinstall.
+`scripts/lib/harness.js` normalizes payloads and renders decisions for four harnesses: `antigravity`, `gemini`, `claude`, and `cursor`. Templates live in `hooks.json`, `hooks/hooks.json`, `hooks/claude-settings.json`, and `hooks/cursor-hooks.json`.
+
+`scripts/lib/config.js` resolves both:
+- **Profile** (`minimal` | `standard` | `strict`): feature switches.
+- **Mode** (`advisory` default | `enforce` fail-closed): in `enforce` mode, unparseable JSON and hook crashes emit a deny verdict and exit `2`, `ask` escalates to `deny`, Cursor `failClosed` is enabled, and signed audit logging is mandatory.
+
+Standalone security API: `security.js` (exported as `everything-antigravity/security`) exposes AgentShield (`shield.js`), Cordon MCP/DCR scanner (`cordon.js`), signed audit log (`audit.js`), policy config (`config.js`), and harness adapters (`harness.js`).
 
 ## Design rules
 
-- **Fail open, never block on our own bugs.** A broken hook must not break the user's agent. Errors go to `~/.gemini/eag/logs/hooks.log`.
-- **Ask, don't silently block,** except for catastrophic commands that have no legitimate use from an agent.
+- **Advisory by default, fail-closed on opt-in.** Interactive installs stay fail-open (`advisory`) so hook bugs never break an editor; CI and enterprise deployments opt into `--mode enforce`.
+- **Tamper-evident accountability.** Tool executions and policy blocks are recorded as Ed25519-signed SHA-256 hash-chained receipts with secrets redacted before hashing.
+- **Ask, don't silently block (advisory),** except for catastrophic commands and high-confidence credentials.
 - **Pay for context only when it is used.** Skills are progressively disclosed. Rules are glob-scoped or model-decided. The always-on core stays around 1k tokens.
-- **Least privilege for agents.** Reviewers and auditors cannot write.
-- **Exact uninstall.** Every path the installer creates is recorded in `install-state.json`.
+- **Exact uninstall.** Every path and merged hook entry the installer creates is recorded in `install-state.json`.

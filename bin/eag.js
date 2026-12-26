@@ -40,7 +40,9 @@ const { runDoctor } = require('../scripts/lib/doctor');
 const instincts = require('../scripts/lib/instincts');
 const sessions = require('../scripts/lib/sessions');
 const { classifyCommand, scanSecrets, scanInjection } = require('../scripts/lib/shield');
-const { resolveConfig, setProfile, PROFILES } = require('../scripts/lib/config');
+const { cordonScan, MCP_DEPRECATIONS, SEVERITY_RANK } = require('../scripts/lib/cordon');
+const audit = require('../scripts/lib/audit');
+const { resolveConfig, setProfile, setMode, PROFILES, MODES } = require('../scripts/lib/config');
 const { parseFrontmatter } = require('../scripts/lib/frontmatter');
 
 const VERSION = install.readVersion(ROOT);
@@ -55,34 +57,47 @@ class UsageError extends Error {}
 
 const project = () => path.resolve(args.project || process.cwd());
 
-const HELP = `Everything Antigravity ${VERSION}: skills, agents, rules and hooks for Antigravity and Gemini CLI
+const HELP = `Everything Antigravity ${VERSION}: agent security & containment engine + skill pack
+for Antigravity, Gemini CLI, Claude Code, and Cursor
 
 Usage: eag <command> [options]
 
+Security & Containment
+  shield --text "<s>" | --file <path> | --cmd "<command>" [--mode advisory|enforce] [--json]
+                                      Scan commands, secrets & prompt injection (exit 1 on findings)
+  cordon scan [path] [--fail-on critical|high|medium|low|info] [--json]
+                                      Scan .mcp.json configs for security risks & July 2027 DCR deprecation
+  cordon deprecations [--json]        Show tracked MCP 2026-07-28 deprecation rules
+  audit status | verify [--file <p>] [--pubkey <p>] [--json]
+  audit tail [-n 20] [--json] | export --out <file>
+                                      Inspect and verify Ed25519 hash-chained human-agent-tool receipts
+  mode get | mode set <advisory|enforce>
+                                      Toggle fail-open advisory vs fail-closed enforce policy mode
+  profile get | profile set <minimal|standard|strict>
+
 Setup
-  install [--target antigravity,gemini,cursor,codex] [--profile minimal|standard|strict]
-          [--link] [--dry-run] [--force] [--yes] [--home <dir>]
+  install [--target antigravity,gemini,claude,cursor,codex] [--profile minimal|standard|strict]
+          [--mode advisory|enforce] [--link] [--dry-run] [--force] [--yes] [--home <dir>]
   uninstall [--dry-run] [--purge] [--yes]
-  doctor [--json]                     Health check of the installation
+  doctor [--json]                     Health check (plugin, hooks, policy mode, audit integrity)
   budget [--json]                     Live context budget per plugin, and which skills Antigravity is dropping
-  status                              Version, profile and component counts
+  status                              Version, mode, profile and component counts
   update                              How to update for your install method
   validate [--json] [--strict]        Validate this repository (contributors)
 
-Daily use
+Productivity Pack (optional)
   list [skills|workflows|agents|rules]
-  profile get | profile set <minimal|standard|strict>
   sessions list|latest|save [--project <dir>] [--title <t>]   (save reads markdown from stdin or --text)
   instincts list [--min 0.7] [--json] | add --trigger "<when>" --action "<do>" [--confidence 0.5]
             [--scope project|global] [--evidence "<why>"] | reinforce <id> | weaken <id> | remove <id>
             | promote <id> --skill <name> | prune [--below 0.3] | export [--out file] | import <file>
             (all accept --project <dir>)
-  shield --text "<s>" | --file <path> | --cmd "<command>" [--json]   (exit 1 on findings)
   compact --file <log> | --text "<s>" [--summary-only]               Strip ANSI, collapse repeated lines
   mcp list | show <name> | add <name> [--yes] [--force] | remove <name> [--yes]
-  toolkit list | plan <field> [--json]       Per-field checklist of skills, MCP servers, plugins and apps; adds nothing
+  toolkit list | plan <field> [--json]       Per-field checklist of skills, MCP servers, plugins and apps
 
-Environment: EAG_HOME (state dir, default ~/.gemini/eag), EAG_HOOK_PROFILE, EAG_DISABLED_HOOKS
+Environment: EAG_HOME, EAG_MODE (advisory|enforce), EAG_HOOK_PROFILE, EAG_DISABLED_HOOKS,
+             EAG_HUMAN_USER, EAG_AGENT_ID, EAG_AUDIT_LOG, EAG_AUDIT_KEY
 Docs: https://github.com/purvanshbhatt/everything-antigravity`;
 
 // ------------------------------------------------------------------ helpers
@@ -129,7 +144,8 @@ const commands = {
   install() {
     const targets = args.target ? String(args.target).split(',').map((s) => s.trim()).filter(Boolean) : null;
     if (args.profile && !PROFILES.includes(args.profile)) throw new UsageError(`Unknown profile "${args.profile}"`);
-    const opts = { home: HOME, eagHome: EAG_HOME, targets, link: !!args.link, dryRun: !!args['dry-run'], force: !!args.force, profile: args.profile };
+    if (args.mode && !MODES.includes(args.mode)) throw new UsageError(`Unknown mode "${args.mode}". Use one of: ${MODES.join(', ')}`);
+    const opts = { home: HOME, eagHome: EAG_HOME, targets, link: !!args.link, dryRun: !!args['dry-run'], force: !!args.force, profile: args.profile, mode: args.mode };
     if (!opts.dryRun && !(args.yes || args.y) && process.stdin.isTTY) {
       const preview = install.plan(opts);
       const dests = [...new Set(preview.actions.filter((a) => ['copy', 'link'].includes(a.type)).map((a) => a.path))];
@@ -202,6 +218,7 @@ const commands = {
   agents      ${agents.length}
   rules       ${rules.length}
   profile     ${cfg.profile}  (${Object.entries(cfg.features).filter(([, v]) => v).map(([k]) => k).join(', ')})
+  mode        ${cfg.mode}${cfg.mode === 'enforce' ? '  (fail-closed)' : '  (fail-open)'}
   state dir   ${EAG_HOME}
   installed   ${state ? Object.entries(state.targets).map(([t, v]) => `${t} → ${v.path}`).join('\n              ') : 'no (run: eag install)'}`);
     return 0;
@@ -263,6 +280,22 @@ const commands = {
       return 0;
     }
     throw new UsageError('profile get | profile set <minimal|standard|strict>');
+  },
+
+  mode() {
+    const sub = args._[1] || 'get';
+    if (sub === 'get') {
+      console.log(resolveConfig().mode);
+      return 0;
+    }
+    if (sub === 'set') {
+      const m = args._[2];
+      if (!MODES.includes(m)) throw new UsageError(`Unknown mode "${m}". Use one of: ${MODES.join(', ')}`);
+      setMode(m);
+      console.log(`Policy mode set to ${m}${m === 'enforce' ? ' (fail-closed)' : ' (fail-open)'}. Takes effect on the next hook call; reinstall Claude/Cursor hooks if toggling Cursor failClosed.`);
+      return 0;
+    }
+    throw new UsageError('mode get | mode set <advisory|enforce>');
   },
 
   sessions() {
@@ -352,24 +385,110 @@ const commands = {
   },
 
   shield() {
-    const result = { command: null, secrets: [], injection: [] };
-    if (args.cmd) result.command = classifyCommand(args.cmd, { profile: resolveConfig().profile });
+    if (args.mode && !MODES.includes(args.mode)) throw new UsageError(`Unknown mode "${args.mode}". Use one of: ${MODES.join(', ')}`);
+    const cfg = resolveConfig(args.mode ? { mode: args.mode } : {});
+    const result = { mode: cfg.mode, command: null, secrets: [], injection: [] };
+    if (args.cmd) {
+      const v = classifyCommand(args.cmd, { profile: cfg.profile });
+      result.command = cfg.mode === 'enforce' && v.level === 'ask' ? { ...v, level: 'deny', escalatedFrom: 'ask' } : v;
+    }
     const text = args.text !== undefined ? String(args.text) : args.file ? fs.readFileSync(path.resolve(args.file), 'utf8') : '';
     if (text) {
       result.secrets = scanSecrets(text);
       result.injection = scanInjection(text);
     }
-    if (!args.cmd && !text) throw new UsageError('shield --text "<s>" | --file <path> | --cmd "<command>"');
+    if (!args.cmd && !text) throw new UsageError('shield --text "<s>" | --file <path> | --cmd "<command>" [--mode advisory|enforce]');
     const findings = (result.command && result.command.level !== 'ok' ? 1 : 0) + result.secrets.length + result.injection.length;
     if (args.json) {
       console.log(JSON.stringify({ passed: findings === 0, ...result }, null, 2));
     } else {
-      if (result.command) console.log(`command: ${result.command.level === 'ok' ? ok('ok') : result.command.level === 'deny' ? bad('DENY') : warn('ASK')}${result.command.reasons.length ? `: ${result.command.reasons.join('; ')}` : ''}`);
+      if (result.command) console.log(`command: ${result.command.level === 'ok' ? ok('ok') : result.command.level === 'deny' ? bad('DENY') : warn('ASK')}${result.command.reasons.length ? `: ${result.command.reasons.join('; ')}` : ''}${result.command.escalatedFrom ? ' (enforce)' : ''}`);
       for (const s of result.secrets) console.log(`${bad('secret')}    ${s.id} (${s.severity}) line ${s.line}: ${s.preview}`);
       for (const i of result.injection) console.log(`${warn('injection')} ${i.id} line ${i.line}`);
       console.log(findings ? bad(`${findings} finding(s)`) : ok('clean'));
     }
     return findings ? 1 : 0;
+  },
+
+  cordon() {
+    const sub = args._[1] || 'scan';
+    if (sub === 'deprecations') {
+      if (args.json) {
+        console.log(JSON.stringify(MCP_DEPRECATIONS, null, 2));
+      } else {
+        console.log('Tracked MCP 2026-07-28 deprecations:\n');
+        for (const d of MCP_DEPRECATIONS) {
+          console.log(`  ${warn(d.id.padEnd(24))} ${d.feature} (earliest removal: ${d.earliestRemoval})`);
+          console.log(dim(`    replace with: ${d.replacement}`));
+        }
+      }
+      return 0;
+    }
+    if (sub !== 'scan') throw new UsageError('cordon scan [path] [--fail-on critical|high|medium|low|info] [--json] | cordon deprecations [--json]');
+    const failOn = args['fail-on'] ? String(args['fail-on']).toLowerCase() : 'medium';
+    if (!(failOn in SEVERITY_RANK)) throw new UsageError(`Unknown --fail-on "${failOn}". Use: ${Object.keys(SEVERITY_RANK).join(', ')}`);
+    const target = args._[2] || process.cwd();
+    const report = cordonScan(target, { failOn });
+    if (args.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(`Cordon MCP scan: ${report.target} (${report.filesScanned} file(s), ${report.servers} server(s), fail-on: ${report.failOn})`);
+      for (const f of report.findings) {
+        const tag = f.severity === 'critical' || f.severity === 'high' ? bad(f.severity.toUpperCase().padEnd(8)) : warn(f.severity.toUpperCase().padEnd(8));
+        console.log(`  ${tag} ${f.id}${f.server ? ` [${f.server}]` : ''}  ${f.message}`);
+        if (f.fix) console.log(dim(`           fix: ${f.fix}`));
+      }
+      const s = report.summary;
+      console.log(report.passed
+        ? ok(`PASS (${report.findings.length} finding(s), ${report.blockingCount} blocking)`)
+        : bad(`FAIL (${report.blockingCount} blocking finding(s): ${s.critical} critical, ${s.high} high, ${s.medium} medium, ${s.low} low)`));
+    }
+    return report.passed ? 0 : 1;
+  },
+
+  audit() {
+    const sub = args._[1] || 'status';
+    const file = args.file ? path.resolve(args.file) : undefined;
+    const pubKeyOpts = args.pubkey ? { publicKey: fs.readFileSync(path.resolve(args.pubkey), 'utf8') } : {};
+    if (sub === 'status') {
+      const st = audit.auditStatus(file, pubKeyOpts);
+      if (args.json) console.log(JSON.stringify(st, null, 2));
+      else {
+        console.log(`Audit log: ${st.file}`);
+        console.log(`  receipts   ${st.count}`);
+        console.log(`  verified   ${st.verified ? ok('PASS') : bad(`FAIL (${st.reason})`)}`);
+        console.log(`  signature  ${st.sigAlg}${st.keyId ? ` (key ${st.keyId})` : ''}`);
+        console.log(`  head hash  ${st.headHash}`);
+        if (st.publicKeyPath) console.log(`  public key ${st.publicKeyPath}`);
+      }
+      return st.verified ? 0 : 1;
+    }
+    if (sub === 'verify') {
+      const v = audit.verifyAuditLog(file, pubKeyOpts);
+      if (args.json) console.log(JSON.stringify(v, null, 2));
+      else console.log(v.ok ? ok(`OK  ${v.count} receipt(s) verified (head ${v.headHash.slice(0, 12)}…)`) : bad(`TAMPERED  ${v.reason}`));
+      return v.ok ? 0 : 1;
+    }
+    if (sub === 'tail') {
+      const n = Number(args.n || 20);
+      const items = audit.readAuditLog(file, { limit: Number.isFinite(n) && n > 0 ? n : 20 });
+      if (args.json) console.log(JSON.stringify(items, null, 2));
+      else if (!items.length) console.log('No audit receipts yet.');
+      else for (const r of items) console.log(`  #${String(r.seq).padEnd(4)} ${r.timestamp}  ${String(r.policy_verdict).padEnd(6)} ${r.human_user} → ${r.agent_id}  ${r.tool_name} ${dim(r.target_resource || '')}`);
+      return 0;
+    }
+    if (sub === 'export') {
+      if (!args.out) throw new UsageError('audit export --out <file>');
+      const outFile = path.resolve(args.out);
+      const items = audit.readAuditLog(file);
+      const st = audit.auditStatus(file, pubKeyOpts);
+      fs.writeFileSync(outFile, items.map((r) => JSON.stringify(r)).join('\n') + (items.length ? '\n' : ''));
+      const manifestPath = `${outFile}.manifest.json`;
+      fs.writeFileSync(manifestPath, `${JSON.stringify({ exported: new Date().toISOString(), count: st.count, headHash: st.headHash, sigAlg: st.sigAlg, keyId: st.keyId, verified: st.verified }, null, 2)}\n`);
+      console.log(`Exported ${items.length} receipt(s) to ${outFile} (manifest: ${manifestPath})`);
+      return 0;
+    }
+    throw new UsageError('audit status | verify [--file <p>] [--pubkey <p>] | tail [-n 20] | export --out <file>');
   },
 
   compact() {

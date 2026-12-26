@@ -169,4 +169,53 @@ test('doctor reports a healthy install as JSON', () => {
   assert.equal(byId['antigravity-plugin'], 'pass');
   assert.equal(byId['hooks-smoke'], 'pass');
   assert.equal(byId['v1-leftovers'], 'pass');
+  assert.equal(byId['policy-mode'], 'pass');
+});
+
+test('claude and cursor targets install hooks in enforce mode, preserve user hooks, and uninstall cleanly', () => {
+  const home = fakeHome();
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({
+    theme: 'dark',
+    hooks: { Stop: [{ matcher: '*', hooks: [{ type: 'command', command: 'echo user-stop' }] }] },
+  }, null, 2));
+  fs.mkdirSync(path.join(home, '.cursor'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.cursor', 'hooks.json'), JSON.stringify({
+    version: 1,
+    hooks: { stop: [{ command: 'echo user-cursor-stop' }] },
+  }, null, 2));
+
+  const r = eag(['install', '--yes', '--target', 'claude,cursor', '--mode', 'enforce'], home);
+  assert.equal(r.code, 0, r.out + r.err);
+
+  const cfg = JSON.parse(fs.readFileSync(path.join(home, '.gemini', 'eag', 'config.json'), 'utf8'));
+  assert.equal(cfg.mode, 'enforce');
+
+  const claudeSettings = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'));
+  assert.equal(claudeSettings.theme, 'dark');
+  assert.ok(claudeSettings.hooks.PreToolUse.some((e) => e.hooks.some((h) => h.command.includes('--mode enforce'))));
+  assert.ok(claudeSettings.hooks.Stop.some((e) => e.hooks.some((h) => h.command === 'echo user-stop')));
+
+  const cursorHooks = JSON.parse(fs.readFileSync(path.join(home, '.cursor', 'hooks.json'), 'utf8'));
+  assert.equal(cursorHooks.hooks.beforeShellExecution[0].failClosed, true);
+  assert.ok(cursorHooks.hooks.beforeShellExecution[0].command.includes('--mode enforce'));
+  assert.ok(cursorHooks.hooks.stop.some((h) => h.command === 'echo user-cursor-stop'));
+
+  const doc = JSON.parse(eag(['doctor', '--json'], home).out);
+  const byId = Object.fromEntries(doc.checks.map((c) => [c.id, c.status]));
+  assert.equal(byId['claude-hooks'], 'pass');
+  assert.equal(byId['cursor-hooks'], 'pass');
+
+  const un = eag(['uninstall', '--yes'], home);
+  assert.equal(un.code, 0, un.out + un.err);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'eag-hooks')));
+  assert.ok(!fs.existsSync(path.join(home, '.cursor', 'eag-hooks')));
+
+  const afterClaude = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'));
+  assert.equal(afterClaude.hooks.PreToolUse, undefined);
+  assert.ok(afterClaude.hooks.Stop.some((e) => e.hooks.some((h) => h.command === 'echo user-stop')));
+
+  const afterCursor = JSON.parse(fs.readFileSync(path.join(home, '.cursor', 'hooks.json'), 'utf8'));
+  assert.equal(afterCursor.hooks.beforeShellExecution, undefined);
+  assert.ok(afterCursor.hooks.stop.some((h) => h.command === 'echo user-cursor-stop'));
 });

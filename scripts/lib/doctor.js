@@ -74,10 +74,29 @@ function runDoctor({ home, eagHome }) {
 
   const cfg = (() => { try { return JSON.parse(fs.readFileSync(path.join(eagHome, 'config.json'), 'utf8')); } catch { return {}; } })();
   add('profile', 'pass', `Hook profile: ${process.env.EAG_HOOK_PROFILE || cfg.profile || 'standard'}`);
+  const mode = process.env.EAG_MODE || cfg.mode || 'advisory';
+  add('policy-mode', 'pass', `Policy mode: ${mode}${mode === 'enforce' ? ' (fail-closed)' : ' (fail-open)'}`);
+
+  try {
+    const { auditStatus } = require('./audit');
+    const ast = auditStatus(undefined, { pubKeyFile: path.join(eagHome, 'audit', 'signing.pub.pem') });
+    if (!ast.exists) add('audit-log', 'skip', 'No audit receipts recorded yet');
+    else add('audit-log', ast.verified ? 'pass' : 'fail', ast.verified ? `Audit log verified (${ast.count} receipt(s), ${ast.sigAlg}, key ${ast.keyId})` : `Audit log integrity failure: ${ast.reason}`, ast.verified ? undefined : 'Run: eag audit verify');
+  } catch (err) {
+    add('audit-log', 'warn', `Could not check audit log: ${err.message}`);
+  }
 
   const ext = path.join(home, '.gemini', 'extensions', NAME);
   if (fs.existsSync(ext)) add('gemini-extension', 'pass', `Gemini CLI extension present at ${ext}`);
   else add('gemini-extension', 'skip', 'Gemini CLI extension not installed (optional: eag install --target gemini)');
+
+  const claudeHooks = path.join(home, '.claude', 'eag-hooks');
+  if (fs.existsSync(claudeHooks)) add('claude-hooks', 'pass', `Claude Code hooks installed at ${claudeHooks}`);
+  else add('claude-hooks', 'skip', 'Claude Code hooks not installed (optional: eag install --target claude)');
+
+  const cursorHooks = path.join(home, '.cursor', 'eag-hooks');
+  if (fs.existsSync(cursorHooks)) add('cursor-hooks', 'pass', `Cursor hooks installed at ${cursorHooks}`);
+  else add('cursor-hooks', 'skip', 'Cursor hooks not installed (optional: eag install --target cursor)');
 
   const agy = findAgy(home);
   if (!agy || !installedVersion) {
